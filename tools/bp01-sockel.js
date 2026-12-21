@@ -1,4 +1,4 @@
-// BP-01 "Sockel": 14 x 28 Fundamente (112 x 224 m), 24 m hoch.
+// BP-01 "Sockel": 14 x 28 Fundamente (112 x 224 m), 24 m hoch, massive Aussenwand aus gestapelten Fundamenten.
 // Erzeugt blueprints/NeonTower_01_Sockel.sbp + .sbpcfg und vorschau/sockel.json
 const fs = require('fs');
 const path = require('path');
@@ -22,7 +22,7 @@ const ENTR = [13, 14]; // Eingaenge vorne (iy=0) und hinten (iy=13)
 const GLASS = [11, 12, 15, 16]; // leuchtende Glasfront neben dem Eingang
 const ring = (ix, iy) => ix === 0 || iy === 0 || ix === NX - 1 || iy === NY - 1;
 const mainAisle = (iy) => iy === 6 || iy === 7;
-const crossAisle = (ix) => ix === 9 || ix === 18;
+const crossAisle = (ix) => [7, 13, 14, 20].includes(ix); // Quergaenge + Eingangsgang (13/14)
 
 // Rampen-Kerne (2 x 3 Zellen) und Verteilerraeume (2 x 2 Zellen)
 const CORES = [
@@ -38,7 +38,7 @@ const isCore = (ix, iy) => CORES.some((c) => inRect(ix, iy, c, 3, 2));
 const isDist = (ix, iy) => DIST.some((d) => inRect(ix, iy, d, 2, 2));
 
 // Bauzonen: N = iy 1..5, S = iy 8..12; X-Bereiche getrennt durch Quergaenge
-const XR = [[1, 8], [10, 17], [19, 26]];
+const XR = [[1, 6], [8, 12], [15, 19], [21, 26]];
 const ZONES = [];
 for (const [row, y0, y1] of [['N', 1, 5], ['S', 8, 12]]) {
   XR.forEach(([x0, x1], i) => ZONES.push({ id: `${row}${i + 1}`, x0, x1, y0, y1, row }));
@@ -56,9 +56,7 @@ for (let ix = 0; ix < NX; ix++) {
     }
     let pattern = null, rot = 0;
     if (ring(ix, iy)) {
-      const corner = (ix === 0 || ix === NX - 1) && (iy === 0 || iy === NY - 1);
-      pattern = corner ? 'Pathways/PathCorner' : 'Pathways/PathStraight';
-      rot = iy === 0 || iy === NY - 1 ? 0 : 1;
+      pattern = null; // hier steht die massive Wand
     } else if (isCore(ix, iy) || isDist(ix, iy)) {
       pattern = 'Zones/ZoneFull';
     } else if (mainAisle(iy)) {
@@ -104,17 +102,13 @@ for (const c of CORES) {
 // ------------------------------------------------------------------ Dachplatte / Terrasse (1 m)
 for (let ix = 0; ix < NX; ix++) {
   for (let iy = 0; iy < NY; iy++) {
-    if (coreOpenRoof.has(`${ix},${iy}`)) continue;
+    if (coreOpenRoof.has(`${ix},${iy}`) || ring(ix, iy)) continue; // Ring = Oberkante der Wand
     let pattern = null, rot = 0;
-    if (ring(ix, iy)) {
-      pattern = 'Pathways/PathStraight';
-      rot = iy === 0 || iy === NY - 1 ? 0 : 1;
-    } else if (ix === 1 || iy === 1 || ix === NX - 2 || iy === NY - 2) {
+    if (ix === 1 || iy === 1 || ix === NX - 2 || iy === NY - 2) {
       pattern = 'Zones/ZoneLine'; // Kante, an der das naechste Segment (12 x 26) anschliesst
       rot = iy === 1 ? 0 : iy === NY - 2 ? 2 : ix === 1 ? 3 : 1;
     }
-    // Aussenring: 4 m starker Betonkranz als oberer Wandabschluss, innen 1 m Dachplatte
-    bp.foundation(ring(ix, iy) ? 'foundation4' : 'foundation1', cx(ix), cy(iy), ROOF, { pattern, patternRotation: rot });
+    bp.foundation('foundation1', cx(ix), cy(iy), ROOF, { pattern, patternRotation: rot });
   }
 }
 
@@ -129,20 +123,26 @@ for (let iy = 0; iy < NY; iy++) {
 }
 
 // ------------------------------------------------------------------ Fassade (massiv)
-// Statt Wandteilen: Betonfundamente 8x8x4 m hochkant, 2 Lagen (Unterkante +4 m bis +20 m).
-// Darueber schliesst der 4 m starke Betonkranz der Dachkante an (+20 m bis +24 m).
-const T = 400; // Wandstaerke
-const PANEL_Z = [FLOOR + 400, FLOOR + 1200]; // Mittelpunkte der beiden Lagen
+// Keine Wandteile: Im Aussenring liegen Betonfundamente 8x8x4 m flach aufeinander,
+// 5 Lagen von +4 m bis +24 m. Die Wand ist 8 m dick, die oberste Lage ist die Terrasse.
 const SIGN_OFF = 15; // Schilder sitzen direkt auf der Aussenflaeche
+for (let ix = 0; ix < NX; ix++) {
+  for (let iy = 0; iy < NY; iy++) {
+    if (!ring(ix, iy)) continue;
+    const entrance = ENTR.includes(ix) && (iy === 0 || iy === NY - 1);
+    for (let k = 0; k < COURSES; k++) {
+      if (entrance && k < 2) continue; // Eingang 8 m hoch offen
+      const top = FLOOR + (k + 1) * 400;
+      const terrace = k === COURSES - 1;
+      bp.foundation('foundation4', cx(ix), cy(iy), top, terrace ? { pattern: 'Pathways/PathStraight', patternRotation: iy === 0 || iy === NY - 1 ? 0 : 1 } : {});
+    }
+  }
+}
 // Front (y=-HY) und Rueckseite (y=+HY)
 for (const side of [-1, 1]) {
   const face = side * HY;
   const out = side < 0 ? '-Y' : '+Y';
   for (let ix = 0; ix < NX; ix++) {
-    PANEL_Z.forEach((z, layer) => {
-      if (ENTR.includes(ix) && layer === 0) return; // Eingang 8 m hoch offen
-      bp.panel({ x: cx(ix), y: face - side * (T / 2), z }, 'X');
-    });
     // Leuchtwand neben dem Eingang (wie die Lobby im Konzeptbild)
     if (GLASS.includes(ix)) {
       for (let c = 0; c < 2; c++) bp.sign('large', { x: cx(ix), y: face + side * SIGN_OFF, z: FLOOR + c * 400 + 200 }, out, { emissive: 10 });
@@ -164,9 +164,6 @@ for (const side of [-1, 1]) {
 for (const side of [-1, 1]) {
   const face = side * HX;
   const out = side < 0 ? '-X' : '+X';
-  for (let iy = 0; iy < NY; iy++) {
-    for (const z of PANEL_Z) bp.panel({ x: face - side * (T / 2), y: cy(iy), z }, 'Y');
-  }
   for (const sy of [-2400, 0, 2400]) {
     for (let c = 0; c < COURSES; c++) bp.sign('label', { x: face + side * SIGN_OFF, y: sy, z: FLOOR + c * 400 + 200 }, out, { vertical: true });
   }
@@ -186,8 +183,8 @@ for (const z of ZONES) {
   // Mast am Zonenrand zum Hauptgang
   let mx = Math.floor((z.x0 + z.x1) / 2) + 0.5;
   let my = z.row === 'N' ? z.y1 : z.y0;
-  if (z.id === 'N1') mx = 7.5; // neben Kern/Verteiler West
-  if (z.id === 'S3') { mx = 19.5; my = 10; } // neben Kern/Verteiler Ost
+  if (z.id === 'N1') { mx = 3.5; my = 3; } // Kern/Verteiler West belegen den Rand zum Gang
+  if (z.id === 'S4') { mx = 23.5; my = 10; } // Kern/Verteiler Ost belegen den Rand zum Gang
   const pos = { x: (mx - (NX - 1) / 2) * CELL, y: cy(my) + (z.row === 'N' ? 300 : -300), z: FLOOR };
   const mast = bp.powerPole(pos);
   zoneMast[z.id] = mast;
@@ -201,8 +198,8 @@ for (const z of ZONES) {
   }
 }
 
-const SWITCH_ZONES = { WEST: ['N1', 'N2', 'S1'], OST: ['N3', 'S2', 'S3'] };
-const PRIO = { N1: 1, N2: 2, S1: 3, N3: 4, S2: 5, S3: 6 };
+const SWITCH_ZONES = { WEST: ['N1', 'N2', 'S1', 'S2'], OST: ['N3', 'N4', 'S3', 'S4'] };
+const PRIO = { N1: 1, N2: 2, S1: 3, S2: 4, N3: 5, N4: 6, S3: 7, S4: 8 };
 for (const d of DIST) {
   const x0 = ex(d.ix0), y0 = ey(d.iy0); // Ecke des 16 x 16 m Raums
   const midX = x0 + CELL, midY = y0 + CELL;
@@ -214,7 +211,7 @@ for (const d of DIST) {
   bp.wire(feed.conn[0], hub.conn[0]);
   bp.sign('label', { x: feedX + (d.feedSide === '-X' ? -20 : 20), y: midY, z: FLOOR + 350 }, d.feedSide, { text: 'EINSPEISUNG', textAll: true, color: PALETTE.magenta, fg: PALETTE.anthrazit, emissive: 8 });
   SWITCH_ZONES[d.name].forEach((zid, i) => {
-    const sw = bp.prioritySwitch({ x: midX - 500 + i * 500, y: aisleY, z: FLOOR }, 0, `ZONE ${zid} - frei`, PRIO[zid]);
+    const sw = bp.prioritySwitch({ x: midX - 600 + i * 400, y: aisleY, z: FLOOR }, 0, `ZONE ${zid} - frei`, PRIO[zid]);
     bp.wire(hub.conn[0], sw.conn[0]);
     bp.wire(sw.conn[1], zoneMast[zid].conn[0]);
   });
@@ -224,7 +221,7 @@ for (const d of DIST) {
 // ------------------------------------------------------------------ Schreiben
 const root = path.join(__dirname, '..');
 const res = bp.write(path.join(root, 'blueprints'), {
-  description: 'Neon Tower BP-01 Sockel | 14x28 Fundamente (112x224 m), 24 m hoch | massive Waende aus Betonfundamenten, Carbonstahl-Finish, Magenta-Leuchtschilder | 6 Bauzonen mit Priority Switches, 2 Rampenkerne, Terrasse',
+  description: 'Neon Tower BP-01 Sockel | 14x28 Fundamente (112x224 m), 24 m hoch | massive Waende aus gestapelten Betonfundamenten, Carbonstahl-Finish, Magenta-Leuchtschilder | 8 Bauzonen mit Priority Switches, 2 Rampenkerne, Terrasse',
   dims: { x: NX, y: NY, z: 4 },
 });
 fs.mkdirSync(path.join(root, 'vorschau'), { recursive: true });

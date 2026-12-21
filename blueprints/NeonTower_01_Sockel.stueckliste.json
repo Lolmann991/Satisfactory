@@ -1,35 +1,34 @@
 {
   "bauteile": {
-    "Betonfundament 8x8x4 m": 468,
+    "Betonfundament 8x8x4 m": 780,
     "Betonrampe 8x8x4 m": 14,
     "Betonfundament 8x8x1 m": 326,
-    "Leuchtschild 4x0,5 m": 98,
+    "Leuchtschild 4x0,5 m": 100,
     "Gelaender 8 m": 84,
-    "Betonfundament 8x8x4 m (Wand, hochkant)": 164,
     "Billboard 8x4 m": 16,
     "Billboard 16x8 m": 2,
     "Betonpfeiler 4x4x4 m": 20,
     "Leuchtschild 0,5x0,5 m": 8,
-    "Strommast Mk3": 8,
-    "Deckenlampe": 24,
-    "Stromkabel": 38,
+    "Strommast Mk3": 10,
+    "Deckenlampe": 32,
+    "Stromkabel": 50,
     "Wandsteckdose": 2,
-    "Priority Power Switch": 6
+    "Priority Power Switch": 8
   },
   "kosten": {
-    "Cement": 4960,
-    "IronPlate": 400,
-    "QuartzCrystal": 400,
+    "Cement": 5700,
+    "IronPlate": 408,
+    "QuartzCrystal": 408,
     "IronRod": 170,
     "SteelPlateReinforced": 72,
     "CopperSheet": 104,
     "CrystalOscillator": 26,
-    "HighSpeedConnector": 28,
-    "SteelPipe": 16,
-    "Rubber": 24,
-    "HighSpeedWire": 1500,
-    "Wire": 392,
-    "SteelPlate": 180,
-    "Cable": 38
+    "HighSpeedConnector": 36,
+    "SteelPipe": 20,
+    "Rubber": 30,
+    "HighSpeedWire": 2000,
+    "Wire": 520,
+    "SteelPlate": 240,
+    "Cable": 50
   }
 }
