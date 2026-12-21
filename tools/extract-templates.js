@@ -41,6 +41,10 @@ const templates = {
   signLabel: withComponents('Build_StandaloneWidgetSign_SmallVeryWide_C'),
   signHuge: withComponents('Build_StandaloneWidgetSign_Huge_C'),
   powerLine: withComponents('Build_PowerLine_C'),
+  // Werkstatt (BP-05b): nur Kundendaten, Rezept und ein FactoryLegs-Bauteil, keine Inventardaten
+  workBench: withComponents('Build_WorkBench_C'),
+  workshop: withComponents('Build_Workshop_C'),
+  mam: withComponents('Build_Mam_C'),
 };
 
 // Beispiele generischer Property-Typen

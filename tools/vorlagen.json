@@ -1704,6 +1704,673 @@
     "components": []
    },
    "comps": []
+  },
+  "workBench": {
+   "obj": {
+    "typePath": "/Game/FactoryGame/Buildable/Factory/WorkBench/Build_WorkBench.Build_WorkBench_C",
+    "rootObject": "Persistent_Level",
+    "instanceName": "Persistent_Level:PersistentLevel.Build_WorkBench_C_2147255042",
+    "properties": {
+     "mCustomizationData": {
+      "type": "StructProperty",
+      "name": "mCustomizationData",
+      "propertyTagType": {
+       "name": "StructProperty",
+       "children": [
+        {
+         "name": "FactoryCustomizationData",
+         "children": []
+        }
+       ]
+      },
+      "value": {
+       "type": "FactoryCustomizationData",
+       "properties": {
+        "SwatchDesc": {
+         "type": "ObjectProperty",
+         "name": "SwatchDesc",
+         "propertyTagType": {
+          "name": "ObjectProperty",
+          "children": []
+         },
+         "value": {
+          "levelName": "",
+          "pathName": "/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot0.SwatchDesc_Slot0_C"
+         }
+        }
+       }
+      }
+     },
+     "mBuiltWithRecipe": {
+      "type": "ObjectProperty",
+      "name": "mBuiltWithRecipe",
+      "propertyTagType": {
+       "name": "ObjectProperty",
+       "children": []
+      },
+      "value": {
+       "levelName": "",
+       "pathName": "/Game/FactoryGame/Recipes/Buildings/Recipe_WorkBench.Recipe_WorkBench_C"
+      }
+     }
+    },
+    "specialProperties": {
+     "type": "EmptySpecialProperties"
+    },
+    "trailingData": [],
+    "saveCustomVersion": 46,
+    "shouldMigrateObjectRefsToPersistent": false,
+    "parentEntityName": "",
+    "type": "SaveEntity",
+    "needTransform": true,
+    "wasPlacedInLevel": false,
+    "parentObject": {
+     "levelName": "Persistent_Level",
+     "pathName": "Persistent_Level:PersistentLevel.BuildableSubsystem"
+    },
+    "transform": {
+     "rotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+     },
+     "translation": {
+      "x": -84739.015625,
+      "y": 134257.765625,
+      "z": -3982.19873046875
+     },
+     "scale3d": {
+      "x": 1,
+      "y": 1,
+      "z": 1
+     }
+    },
+    "components": [
+     {
+      "levelName": "Persistent_Level",
+      "pathName": "Persistent_Level:PersistentLevel.Build_WorkBench_C_2147255042.FGFactoryLegs"
+     }
+    ]
+   },
+   "comps": [
+    {
+     "typePath": "/Script/FactoryGame.FGFactoryLegsComponent",
+     "rootObject": "Persistent_Level",
+     "instanceName": "Persistent_Level:PersistentLevel.Build_WorkBench_C_2147255042.FGFactoryLegs",
+     "properties": {
+      "mCachedFeetOffset": {
+       "type": "ArrayProperty",
+       "name": "mCachedFeetOffset",
+       "propertyTagType": {
+        "name": "ArrayProperty",
+        "children": [
+         {
+          "name": "StructProperty",
+          "children": [
+           {
+            "name": "FeetOffset",
+            "children": []
+           }
+          ]
+         }
+        ]
+       },
+       "structTag": {
+        "propertyName": "mCachedFeetOffset",
+        "binarySize": 204,
+        "propertyTagType": {
+         "name": "StructProperty",
+         "children": [
+          {
+           "name": "FeetOffset",
+           "children": []
+          }
+         ]
+        },
+        "propertyType": "StructProperty",
+        "index": 0,
+        "subtype": "FeetOffset",
+        "structGuid": [
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       "values": [
+        {
+         "type": "FeetOffset",
+         "properties": {
+          "FeetIndex": {
+           "type": "ByteProperty",
+           "name": "FeetIndex",
+           "propertyTagType": {
+            "name": "ByteProperty",
+            "children": []
+           },
+           "value": {
+            "type": "None",
+            "value": 1
+           }
+          },
+          "OffsetZ": {
+           "type": "FloatProperty",
+           "name": "OffsetZ",
+           "propertyTagType": {
+            "name": "FloatProperty",
+            "children": []
+           },
+           "value": -0.21829330921173096
+          }
+         }
+        },
+        {
+         "type": "FeetOffset",
+         "properties": {
+          "FeetIndex": {
+           "type": "ByteProperty",
+           "name": "FeetIndex",
+           "propertyTagType": {
+            "name": "ByteProperty",
+            "children": []
+           },
+           "value": {
+            "type": "None",
+            "value": 2
+           }
+          },
+          "OffsetZ": {
+           "type": "FloatProperty",
+           "name": "OffsetZ",
+           "propertyTagType": {
+            "name": "FloatProperty",
+            "children": []
+           },
+           "value": -0.6178021430969238
+          }
+         }
+        }
+       ]
+      }
+     },
+     "specialProperties": {
+      "type": "EmptySpecialProperties"
+     },
+     "trailingData": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "saveCustomVersion": 46,
+     "shouldMigrateObjectRefsToPersistent": false,
+     "parentEntityName": "Persistent_Level:PersistentLevel.Build_WorkBench_C_2147255042",
+     "type": "SaveComponent"
+    }
+   ]
+  },
+  "workshop": {
+   "obj": {
+    "typePath": "/Game/FactoryGame/Buildable/Factory/Workshop/Build_Workshop.Build_Workshop_C",
+    "rootObject": "Persistent_Level",
+    "instanceName": "Persistent_Level:PersistentLevel.Build_Workshop_C_2147381099",
+    "properties": {
+     "mCustomizationData": {
+      "type": "StructProperty",
+      "name": "mCustomizationData",
+      "propertyTagType": {
+       "name": "StructProperty",
+       "children": [
+        {
+         "name": "FactoryCustomizationData",
+         "children": []
+        }
+       ]
+      },
+      "value": {
+       "type": "FactoryCustomizationData",
+       "properties": {
+        "SwatchDesc": {
+         "type": "ObjectProperty",
+         "name": "SwatchDesc",
+         "propertyTagType": {
+          "name": "ObjectProperty",
+          "children": []
+         },
+         "value": {
+          "levelName": "",
+          "pathName": "/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot0.SwatchDesc_Slot0_C"
+         }
+        }
+       }
+      }
+     },
+     "mBuiltWithRecipe": {
+      "type": "ObjectProperty",
+      "name": "mBuiltWithRecipe",
+      "propertyTagType": {
+       "name": "ObjectProperty",
+       "children": []
+      },
+      "value": {
+       "levelName": "",
+       "pathName": "/Game/FactoryGame/Recipes/Buildings/Recipe_Workshop.Recipe_Workshop_C"
+      }
+     }
+    },
+    "specialProperties": {
+     "type": "EmptySpecialProperties"
+    },
+    "trailingData": [],
+    "saveCustomVersion": 46,
+    "shouldMigrateObjectRefsToPersistent": false,
+    "parentEntityName": "",
+    "type": "SaveEntity",
+    "needTransform": true,
+    "wasPlacedInLevel": false,
+    "parentObject": {
+     "levelName": "Persistent_Level",
+     "pathName": "Persistent_Level:PersistentLevel.BuildableSubsystem"
+    },
+    "transform": {
+     "rotation": {
+      "x": 0,
+      "y": 0,
+      "z": -0.7071071267127991,
+      "w": 0.7071064710617065
+     },
+     "translation": {
+      "x": -32341.765625,
+      "y": 267731.3125,
+      "z": -298.046630859375
+     },
+     "scale3d": {
+      "x": 1,
+      "y": 1,
+      "z": 1
+     }
+    },
+    "components": [
+     {
+      "levelName": "Persistent_Level",
+      "pathName": "Persistent_Level:PersistentLevel.Build_Workshop_C_2147381099.FGFactoryLegs"
+     }
+    ]
+   },
+   "comps": [
+    {
+     "typePath": "/Script/FactoryGame.FGFactoryLegsComponent",
+     "rootObject": "Persistent_Level",
+     "instanceName": "Persistent_Level:PersistentLevel.Build_Workshop_C_2147381099.FGFactoryLegs",
+     "properties": {
+      "mCachedFeetOffset": {
+       "type": "ArrayProperty",
+       "name": "mCachedFeetOffset",
+       "propertyTagType": {
+        "name": "ArrayProperty",
+        "children": [
+         {
+          "name": "StructProperty",
+          "children": [
+           {
+            "name": "FeetOffset",
+            "children": []
+           }
+          ]
+         }
+        ]
+       },
+       "structTag": {
+        "propertyName": "mCachedFeetOffset",
+        "binarySize": 204,
+        "propertyTagType": {
+         "name": "StructProperty",
+         "children": [
+          {
+           "name": "FeetOffset",
+           "children": []
+          }
+         ]
+        },
+        "propertyType": "StructProperty",
+        "index": 0,
+        "subtype": "FeetOffset",
+        "structGuid": [
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       "values": [
+        {
+         "type": "FeetOffset",
+         "properties": {
+          "FeetIndex": {
+           "type": "ByteProperty",
+           "name": "FeetIndex",
+           "propertyTagType": {
+            "name": "ByteProperty",
+            "children": []
+           },
+           "value": {
+            "type": "None",
+            "value": 1
+           }
+          },
+          "OffsetZ": {
+           "type": "FloatProperty",
+           "name": "OffsetZ",
+           "propertyTagType": {
+            "name": "FloatProperty",
+            "children": []
+           },
+           "value": 0
+          }
+         }
+        },
+        {
+         "type": "FeetOffset",
+         "properties": {
+          "FeetIndex": {
+           "type": "ByteProperty",
+           "name": "FeetIndex",
+           "propertyTagType": {
+            "name": "ByteProperty",
+            "children": []
+           },
+           "value": {
+            "type": "None",
+            "value": 2
+           }
+          },
+          "OffsetZ": {
+           "type": "FloatProperty",
+           "name": "OffsetZ",
+           "propertyTagType": {
+            "name": "FloatProperty",
+            "children": []
+           },
+           "value": 0
+          }
+         }
+        }
+       ]
+      }
+     },
+     "specialProperties": {
+      "type": "EmptySpecialProperties"
+     },
+     "trailingData": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "saveCustomVersion": 46,
+     "shouldMigrateObjectRefsToPersistent": false,
+     "parentEntityName": "Persistent_Level:PersistentLevel.Build_Workshop_C_2147381099",
+     "type": "SaveComponent"
+    }
+   ]
+  },
+  "mam": {
+   "obj": {
+    "typePath": "/Game/FactoryGame/Buildable/Factory/Mam/Build_Mam.Build_Mam_C",
+    "rootObject": "Persistent_Level",
+    "instanceName": "Persistent_Level:PersistentLevel.Build_Mam_C_2147049959",
+    "properties": {
+     "mCustomizationData": {
+      "type": "StructProperty",
+      "name": "mCustomizationData",
+      "propertyTagType": {
+       "name": "StructProperty",
+       "children": [
+        {
+         "name": "FactoryCustomizationData",
+         "children": []
+        }
+       ]
+      },
+      "value": {
+       "type": "FactoryCustomizationData",
+       "properties": {
+        "SwatchDesc": {
+         "type": "ObjectProperty",
+         "name": "SwatchDesc",
+         "propertyTagType": {
+          "name": "ObjectProperty",
+          "children": []
+         },
+         "value": {
+          "levelName": "",
+          "pathName": "/Game/FactoryGame/Buildable/-Shared/Customization/Swatches/SwatchDesc_Slot0.SwatchDesc_Slot0_C"
+         }
+        }
+       }
+      }
+     },
+     "mBuiltWithRecipe": {
+      "type": "ObjectProperty",
+      "name": "mBuiltWithRecipe",
+      "propertyTagType": {
+       "name": "ObjectProperty",
+       "children": []
+      },
+      "value": {
+       "levelName": "",
+       "pathName": "/Game/FactoryGame/Recipes/Buildings/Recipe_Mam.Recipe_Mam_C"
+      }
+     }
+    },
+    "specialProperties": {
+     "type": "EmptySpecialProperties"
+    },
+    "trailingData": [],
+    "saveCustomVersion": 46,
+    "shouldMigrateObjectRefsToPersistent": false,
+    "parentEntityName": "",
+    "type": "SaveEntity",
+    "needTransform": true,
+    "wasPlacedInLevel": false,
+    "parentObject": {
+     "levelName": "Persistent_Level",
+     "pathName": "Persistent_Level:PersistentLevel.BuildableSubsystem"
+    },
+    "transform": {
+     "rotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+     },
+     "translation": {
+      "x": -40441.765625,
+      "y": 263131.3125,
+      "z": -1898.046630859375
+     },
+     "scale3d": {
+      "x": 1,
+      "y": 1,
+      "z": 1
+     }
+    },
+    "components": [
+     {
+      "levelName": "Persistent_Level",
+      "pathName": "Persistent_Level:PersistentLevel.Build_Mam_C_2147049959.FGFactoryLegs"
+     }
+    ]
+   },
+   "comps": [
+    {
+     "typePath": "/Script/FactoryGame.FGFactoryLegsComponent",
+     "rootObject": "Persistent_Level",
+     "instanceName": "Persistent_Level:PersistentLevel.Build_Mam_C_2147049959.FGFactoryLegs",
+     "properties": {
+      "mCachedFeetOffset": {
+       "type": "ArrayProperty",
+       "name": "mCachedFeetOffset",
+       "propertyTagType": {
+        "name": "ArrayProperty",
+        "children": [
+         {
+          "name": "StructProperty",
+          "children": [
+           {
+            "name": "FeetOffset",
+            "children": []
+           }
+          ]
+         }
+        ]
+       },
+       "structTag": {
+        "propertyName": "mCachedFeetOffset",
+        "binarySize": 408,
+        "propertyTagType": {
+         "name": "StructProperty",
+         "children": [
+          {
+           "name": "FeetOffset",
+           "children": []
+          }
+         ]
+        },
+        "propertyType": "StructProperty",
+        "index": 0,
+        "subtype": "FeetOffset",
+        "structGuid": [
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       "values": [
+        {
+         "type": "FeetOffset",
+         "properties": {
+          "FeetIndex": {
+           "type": "ByteProperty",
+           "name": "FeetIndex",
+           "propertyTagType": {
+            "name": "ByteProperty",
+            "children": []
+           },
+           "value": {
+            "type": "None",
+            "value": 1
+           }
+          },
+          "OffsetZ": {
+           "type": "FloatProperty",
+           "name": "OffsetZ",
+           "propertyTagType": {
+            "name": "FloatProperty",
+            "children": []
+           },
+           "value": 0
+          }
+         }
+        },
+        {
+         "type": "FeetOffset",
+         "properties": {
+          "FeetIndex": {
+           "type": "ByteProperty",
+           "name": "FeetIndex",
+           "propertyTagType": {
+            "name": "ByteProperty",
+            "children": []
+           },
+           "value": {
+            "type": "None",
+            "value": 2
+           }
+          },
+          "OffsetZ": {
+           "type": "FloatProperty",
+           "name": "OffsetZ",
+           "propertyTagType": {
+            "name": "FloatProperty",
+            "children": []
+           },
+           "value": 0
+          }
+         }
+        },
+        {
+         "type": "FeetOffset",
+         "properties": {
+          "FeetIndex": {
+           "type": "ByteProperty",
+           "name": "FeetIndex",
+           "propertyTagType": {
+            "name": "ByteProperty",
+            "children": []
+           },
+           "value": {
+            "type": "None",
+            "value": 3
+           }
+          },
+          "OffsetZ": {
+           "type": "FloatProperty",
+           "name": "OffsetZ",
+           "propertyTagType": {
+            "name": "FloatProperty",
+            "children": []
+           },
+           "value": 0
+          }
+         }
+        },
+        {
+         "type": "FeetOffset",
+         "properties": {
+          "FeetIndex": {
+           "type": "ByteProperty",
+           "name": "FeetIndex",
+           "propertyTagType": {
+            "name": "ByteProperty",
+            "children": []
+           },
+           "value": {
+            "type": "None",
+            "value": 4
+           }
+          },
+          "OffsetZ": {
+           "type": "FloatProperty",
+           "name": "OffsetZ",
+           "propertyTagType": {
+            "name": "FloatProperty",
+            "children": []
+           },
+           "value": 0
+          }
+         }
+        }
+       ]
+      }
+     },
+     "specialProperties": {
+      "type": "EmptySpecialProperties"
+     },
+     "trailingData": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "saveCustomVersion": 46,
+     "shouldMigrateObjectRefsToPersistent": false,
+     "parentEntityName": "Persistent_Level:PersistentLevel.Build_Mam_C_2147049959",
+     "type": "SaveComponent"
+    }
+   ]
   }
  },
  "generic": {

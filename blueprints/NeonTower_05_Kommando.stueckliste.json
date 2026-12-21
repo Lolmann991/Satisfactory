@@ -1,0 +1,34 @@
+{
+  "bauteile": {
+    "Betonfundament 8x8x4 m": 1152,
+    "Betonwand mit Fenster": 84,
+    "Betonfundament 8x8x1 m": 241,
+    "Betonrampe 8x8x4 m": 28,
+    "Gelaender 8 m": 10,
+    "Leuchtschild 4x0,5 m": 400,
+    "Billboard 16x8 m": 1,
+    "Betonpfeiler 4x4x4 m": 56,
+    "Leuchtschild 0,5x0,5 m": 8,
+    "Strommast Mk3": 8,
+    "Deckenlampe": 17,
+    "Stromkabel": 29,
+    "Priority Power Switch": 6
+  },
+  "kosten": {
+    "Cement": 7385,
+    "Silica": 168,
+    "IronRod": 20,
+    "IronPlate": 1608,
+    "QuartzCrystal": 1608,
+    "SteelPlateReinforced": 12,
+    "CopperSheet": 20,
+    "CrystalOscillator": 5,
+    "HighSpeedConnector": 28,
+    "SteelPipe": 16,
+    "Rubber": 24,
+    "HighSpeedWire": 1150,
+    "Wire": 272,
+    "SteelPlate": 138,
+    "Cable": 29
+  }
+}

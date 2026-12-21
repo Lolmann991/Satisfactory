@@ -48,6 +48,33 @@ function standardFacade(bp, { courses, panels, sideBoard, HEIGHT }) {
   }
 }
 
+// Rampenkerne: Zellen A=(0,0) R1=(1,0) B=(2,0) / D=(0,1) R2=(1,1) C=(2,1).
+// Man kommt bei B an (Loch in der Decke darunter ueber R1), geht nach C und steigt bis B unter
+// dem Loch in der eigenen Decke. Jedes Segment endet so, wie das naechste beginnt.
+function buildCores(bp, courses, { signs = true } = {}) {
+  const HEIGHT = courses * 400;
+  for (const c of E.CORES) {
+    const at = (dx, dy) => [cx(c.jx0 + dx), cy(c.jy0 + dy)];
+    let level = 0;
+    for (let k = 0; k < courses; k++) {
+      if (k % 2 === 0) {
+        bp.ramp(...at(1, 1), level, '-X'); // C -> D
+        level += 400;
+        for (const [dx, dy] of [[0, 1], [0, 0]]) if (level < HEIGHT) bp.foundation('foundation1', ...at(dx, dy), level, { pattern: 'Pathways/PathStraight', patternRotation: 1 });
+      } else {
+        bp.ramp(...at(1, 0), level, '+X'); // A -> B
+        level += 400;
+        for (const [dx, dy] of [[2, 0], [2, 1]]) if (level < HEIGHT) bp.foundation('foundation1', ...at(dx, dy), level, { pattern: 'Pathways/PathStraight', patternRotation: 1 });
+      }
+    }
+    if (!signs) continue;
+    // Wegweiser an der unteren Rampe, zum Hauptgang hin lesbar
+    const toAisle = c.jy0 + 1 < E.MAIN[0] ? '+Y' : '-Y';
+    const [sx, sy] = at(2, toAisle === '+Y' ? 1 : 0);
+    bp.sign('label', { x: sx, y: sy + (toAisle === '+Y' ? 385 : -385), z: 300 }, toAisle, { text: `RAMPE ${c.name} ^`, textAll: true, color: PALETTE.lila, emissive: 6, fg: '#FFFFFF' });
+  }
+}
+
 function buildSegment(bp, { courses, panels = [], sideBoard = null, galerie = null, facade = null }) {
   if (courses % 2) throw new Error('Segmenthoehe muss ein Vielfaches von 8 m sein');
   const HEIGHT = courses * 400;
@@ -71,28 +98,7 @@ function buildSegment(bp, { courses, panels = [], sideBoard = null, galerie = nu
   }
 
   // ---------------------------------------------------------------- Rampenkerne
-  // Zellen: A=(0,0) R1=(1,0) B=(2,0) / D=(0,1) R2=(1,1) C=(2,1).
-  // Man kommt bei B an (Loch in der Decke darunter ueber R1), geht nach C und steigt bis B unter
-  // dem Loch in der eigenen Decke. Jedes Segment endet so, wie das naechste beginnt.
-  for (const c of E.CORES) {
-    const at = (dx, dy) => [cx(c.jx0 + dx), cy(c.jy0 + dy)];
-    let level = 0;
-    for (let k = 0; k < courses; k++) {
-      if (k % 2 === 0) {
-        bp.ramp(...at(1, 1), level, '-X'); // C -> D
-        level += 400;
-        for (const [dx, dy] of [[0, 1], [0, 0]]) if (level < HEIGHT) bp.foundation('foundation1', ...at(dx, dy), level, { pattern: 'Pathways/PathStraight', patternRotation: 1 });
-      } else {
-        bp.ramp(...at(1, 0), level, '+X'); // A -> B
-        level += 400;
-        for (const [dx, dy] of [[2, 0], [2, 1]]) if (level < HEIGHT) bp.foundation('foundation1', ...at(dx, dy), level, { pattern: 'Pathways/PathStraight', patternRotation: 1 });
-      }
-    }
-    // Wegweiser an der unteren Rampe, zum Hauptgang hin lesbar
-    const toAisle = c.jy0 + 1 < E.MAIN[0] ? '+Y' : '-Y';
-    const [sx, sy] = at(2, toAisle === '+Y' ? 1 : 0);
-    bp.sign('label', { x: sx, y: sy + (toAisle === '+Y' ? 385 : -385), z: 300 }, toAisle, { text: `RAMPE ${c.name} ^`, textAll: true, color: PALETTE.lila, emissive: 6, fg: '#FFFFFF' });
-  }
+  buildCores(bp, courses);
 
   // ---------------------------------------------------------------- Neon-Fassade
   (facade || standardFacade)(bp, { courses, panels, sideBoard, HEIGHT });
@@ -176,4 +182,4 @@ function buildSegment(bp, { courses, panels = [], sideBoard = null, galerie = nu
   return { HEIGHT };
 }
 
-module.exports = { buildSegment, SIGN_OFF };
+module.exports = { buildSegment, buildCores, SIGN_OFF };

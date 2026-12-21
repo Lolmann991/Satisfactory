@@ -8,7 +8,9 @@
     "sockel": "node tools/bp01-sockel.js",
     "mittelteil": "node tools/bp02-mittelteil.js",
     "mittelteil-hoch": "node tools/bp03-mittelteil-hoch.js",
-    "lichtband": "node tools/bp04-lichtband.js"
+    "lichtband": "node tools/bp04-lichtband.js",
+    "kommando": "node tools/bp05-kommando.js",
+    "werkstatt": "node tools/bp05b-werkstatt.js"
   },
   "dependencies": {
     "@etothepii/satisfactory-file-parser": "4.1.2"

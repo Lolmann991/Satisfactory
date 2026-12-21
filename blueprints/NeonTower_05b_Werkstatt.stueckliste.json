@@ -1,0 +1,16 @@
+{
+  "bauteile": {
+    "M.A.M.": 1,
+    "Leuchtschild 4x0,5 m": 8,
+    "Craft Bench": 2,
+    "Equipment Workshop": 2
+  },
+  "kosten": {
+    "IronPlateReinforced": 5,
+    "Cable": 15,
+    "Wire": 45,
+    "IronPlate": 50,
+    "QuartzCrystal": 32,
+    "IronRod": 14
+  }
+}

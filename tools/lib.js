@@ -42,6 +42,9 @@ const COST = {
   Recipe_PowerPoleMk3_C: { HighSpeedConnector: 2, SteelPipe: 2, Rubber: 3 },
   Recipe_PowerLine_C: { Cable: 1 },
   Recipe_CeilingLight_C: { HighSpeedWire: 50, Wire: 16, SteelPlate: 6 },
+  Recipe_WorkBench_C: { IronPlate: 3, IronRod: 3 },
+  Recipe_Workshop_C: { IronPlate: 6, IronRod: 4 },
+  Recipe_Mam_C: { IronPlateReinforced: 5, Cable: 15, Wire: 45 },
 };
 
 // ---------------------------------------------------------------- Farben
@@ -251,6 +254,19 @@ class Blueprint {
     const horiz = facing.endsWith('Y') ? 'X' : 'Y';
     const ww = vertical ? h : w, hh = vertical ? w : h;
     this.preview.push({ k: 'glow', x: center.x, y: center.y, z: center.z, sx: horiz === 'X' ? ww : 20, sy: horiz === 'Y' ? ww : 20, sz: hh, color, text });
+    return this.add(o, comps);
+  }
+
+  // ---------------------------------------------------------------- Werkstatt
+  // kind: 'workBench' (Craft Bench), 'workshop' (Equipment Workshop), 'mam' (M.A.M.); Drehpunkt am Boden
+  machine(kind, pos, yaw = 0) {
+    const label = { workBench: 'Craft Bench', workshop: 'Equipment Workshop', mam: 'M.A.M.' }[kind];
+    const { o, comps } = this.fromTemplate(kind, pos, quat(yaw));
+    // Anstrich bleibt wie im echten Spielstand (Standard-Farbslot 0), kein Finish auf Maschinen
+    // Fuesse berechnet das Spiel beim Aufstellen neu
+    for (const c of comps) if (c.properties.mCachedFeetOffset) c.properties.mCachedFeetOffset.values = [];
+    this.account(o.properties.mBuiltWithRecipe.value.pathName, label);
+    this.preview.push({ k: 'machine', x: pos.x, y: pos.y, z: pos.z });
     return this.add(o, comps);
   }
 

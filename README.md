@@ -8,7 +8,8 @@ Ein modularer Turm im Neon-Look (dunkler Beton mit Carbonstahl-Finish und Magent
 | 02 | **Mittelteil Standard** | 12 × 26 Fundamente (96 × 208 m) | 24 m | ✅ fertig |
 | 03 | **Mittelteil Hoch** | 12 × 26 Fundamente (96 × 208 m) | 40 m | ✅ fertig |
 | 04 | **Deko-/Lichtband** | 12 × 26 Fundamente (96 × 208 m) | 16 m | ✅ fertig |
-| 05 | Kommando-Ebene (HUB, Space Elevator, Werkstatt, Blueprint-Designer mit Glasfront) | 12 × 26 | 56 m | geplant |
+| 05 | **Kommando-Ebene** (HUB, Space Elevator, Werkstatt, Blueprint Designer hinter Fensterfront) | 12 × 26 Fundamente (96 × 208 m) | 56 m | ✅ fertig |
+| 05b | **Werkstatt-Einrichtung** (M.A.M., Craft Benches, Equipment Workshops) | 3 × 5 Fundamente (24 × 40 m) | – | ✅ fertig |
 | 06 | Dach + Spitze | 12 × 26 | ca. 80 m | geplant |
 
 Alle Segmente ab BP-02 haben dieselbe Grundfläche und dasselbe Etagenraster. Du kannst sie in beliebiger Reihenfolge und beliebig oft stapeln. Ihre Höhen sind Vielfache von 8 m, damit die Rampenkerne in jedem Segment auf derselben Seite ankommen und weiterlaufen.
@@ -98,6 +99,47 @@ Eine niedrige Etage mit auffälliger Fassade. Setz sie zwischen die Mittelteile,
 
 Stückliste: [`blueprints/NeonTower_04_Lichtband.stueckliste.json`](blueprints/NeonTower_04_Lichtband.stueckliste.json). Grob gerechnet: ca. 2 700 Beton, 2 400 Eisenplatten, 2 400 Quarzkristalle (fast alles für die 588 Leuchtschilder), 1 300 Quickwire, 320 Draht, 160 Stahlträger sowie Kleinkram.
 
+## BP-05 Kommando-Ebene – Inhalt
+
+Das oberste Segment, direkt unter dem Dach (BP-06). Es passt auf jedes andere Segment. Darüber kommt nur noch das Dach, weil der Space Elevator oben aus dem Turm herausragt.
+
+- **Eigener Boden:** 4 m Beton (Fundamente 8 × 8 × 4 m) mit eigener Markierung. Die erste Rampe jedes Kerns führt genau auf diese Bodenhöhe. Die Halle ist darüber 51 m hoch.
+- **Massive Wand:** 14 Lagen Betonfundamente flach aufeinander, 0 bis 56 m, 8 m dick.
+- **Space Elevator:** markierte Fläche 56 × 56 m (der Space Elevator braucht 54 × 54 m). Darüber ist die Decke offen, weil er 118 m hoch ist. Er ragt also oben aus dem Turm heraus. Ringsum gibt es Gänge für die Förderbänder.
+- **HUB:** markierte Fläche 24 × 48 m an der Ostseite.
+- **Blueprint Designer Mk3:** markierte Fläche 48 × 48 m in einer eigenen Halle **hinter einer Fensterfront**:
+  - 56 m breite Glasfront aus Beton-Fensterwänden in der Frontwand, von +4 m bis +52 m
+  - Leuchtrahmen in Magenta um die ganze Fensterfront
+  - Laufgang direkt hinter dem Glas und ein Seitengang neben der Designer-Fläche
+- **Werkstatt:** markierte Fläche 40 × 24 m neben dem Rampenkern West. Dort stellst du **BP-05b** hin.
+- **2 Lager** (W und O).
+- **Laufwege:** Hauptgang Süd (16 m), Quergang West, Quergang zwischen Space Elevator und Designer, Vorplatz vor dem Space Elevator.
+- **Strom:**
+  - 2 Verteilerräume mit je 3 **Priority Power Switches**: „WERKSTATT“, „LAGER W“, „SPACE ELEVATOR“, „HUB“, „DESIGNER“, „LAGER O“ (jeweils „– frei“), Prioritäten 1–6, umbenennbar
+  - jede Fläche hat einen Mast und ein Leuchtschild, dazu Lampen in den Gängen
+  - HUB, Space Elevator und Designer brauchen selbst keinen Strom. Die Masten sind für das, was du dazubaust.
+  - Kein Kabel läuft durch die Flächen von Space Elevator und Designer.
+- **2 Rampenkerne** mit je 14 Rampen bis aufs Dach. Die Rampengruben sind mit Geländern gesichert.
+- **Neon:**
+  - Magenta-Streifen über die ganze Höhe
+  - umlaufende Krone aus Magenta an der Oberkante
+  - Billboard „NEON TOWER“ auf der Rückseite
+  - Eckpfeiler mit Positionslicht
+
+**Selbst bauen musst du:** HUB, Space Elevator und Blueprint Designer. Das Spiel lässt diese Gebäude nicht in Blueprints zu, darum gibt es dafür markierte Flächen.
+
+Stückliste: [`blueprints/NeonTower_05_Kommando.stueckliste.json`](blueprints/NeonTower_05_Kommando.stueckliste.json). Grob gerechnet: ca. 7 400 Beton, 1 600 Eisenplatten, 1 600 Quarzkristalle, 1 150 Quickwire, 270 Draht, 170 Quarzsand, 140 Stahlträger sowie Kleinkram.
+
+## BP-05b Werkstatt-Einrichtung – Inhalt
+
+Ein kleiner Zusatz-Blueprint für die Werkstatt-Fläche der Kommando-Ebene. Er ist absichtlich getrennt: Falls das Spiel eines der Geräte in Blueprints nicht annimmt, betrifft das nur diese kleine Datei und nicht BP-05.
+
+- **Nordreihe** (zum Weg vor dem Rampenkern): 1 M.A.M., 2 Craft Benches, 2 Equipment Workshops, jedes mit Leuchtschild
+- **Mittelreihe:** Laufweg
+- **Südreihe:** Schilder „AWESOME SHOP HIER“ und „LAGERKISTEN HIER“. Den AWESOME Shop und die Kisten baust du selbst dazu.
+
+Stückliste: [`blueprints/NeonTower_05b_Werkstatt.stueckliste.json`](blueprints/NeonTower_05b_Werkstatt.stueckliste.json).
+
 ## Installation
 
 1. Lade zu jedem Blueprint die `.sbp`- und die `.sbpcfg`-Datei aus `blueprints/` herunter, z. B. `NeonTower_01_Sockel.sbp` und `NeonTower_01_Sockel.sbpcfg`.
@@ -114,6 +156,8 @@ Stückliste: [`blueprints/NeonTower_04_Lichtband.stueckliste.json`](blueprints/N
 - **Kabel:** Die Anschlüsse sind logisch verbunden. Die Kabel können optisch leicht neben dem Anschlusspunkt sitzen, vor allem am Priority Switch.
 - **Zwischen den Segmenten** verbindet ein Blueprint keine Kabel. Pro Verteiler ziehst du nach dem Stapeln ein Kabel vom Verteilermast zum Verteilermast darüber. Die Masten stehen genau übereinander, das Kabel ist etwa 24 m lang und geht durch die Decke.
 - **Rampenrichtung** und Schild-Vorderseiten habe ich aus echten Spielständen abgeleitet.
+- **Kommando-Ebene oben lassen:** Über BP-05 gehört nur das Dach. Ein anderes Segment darüber würde den Schacht des Space Elevators zudecken.
+- **Werkstatt-Geräte (BP-05b):** Wie herum M.A.M., Craft Bench und Workshop nach vorne zeigen, weiß ich nicht sicher. Sie stehen alle gleich gedreht. Falls dir eine Seite nicht passt, bau das Gerät einfach neu.
 
 ## Selbst neu erzeugen
 
@@ -123,6 +167,8 @@ node tools/bp01-sockel.js           # BP-01
 node tools/bp02-mittelteil.js       # BP-02
 node tools/bp03-mittelteil-hoch.js  # BP-03
 node tools/bp04-lichtband.js        # BP-04
+node tools/bp05-kommando.js         # BP-05
+node tools/bp05b-werkstatt.js       # BP-05b
 ```
 
 Das gemeinsame Etagenraster (Gänge, Zonen, Kerne, Verteiler) steht in `tools/etage.js`, der gemeinsame Segment-Aufbau in `tools/segment.js`.
