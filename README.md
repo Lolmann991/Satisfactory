@@ -22,14 +22,14 @@ Die Bilder sind ein vereinfachtes 3D-Modell, erzeugt aus genau den Bauteilen, di
 
 - **Fundamentblock:** 388 Betonfundamente 8 × 8 × 4 m, Hallenboden auf +4 m.
 - **Eingänge:** Vorne und hinten in der Mitte je 2 Rampen vom Gelände auf +4 m. Das Portal ist 16 m breit und 8 m hoch.
-- **Fassade:** 5 Wandreihen (20 m) aus Betonwänden, ein Fensterband in Reihe 4, Eckpfeiler mit Positionslicht.
+- **Fassade:** massiv aus Betonfundamenten statt Wandteilen. Ringsum stehen hochkant gestellte Fundamente 8 × 8 × 4 m in 2 Lagen (+4 m bis +20 m), darauf ein 4 m starker Betonkranz (+20 m bis +24 m), der zugleich die Terrassenkante bildet. Die Wand ist 4 m dick, an den Ecken stehen Pfeiler mit Positionslicht.
 - **Neon:**
   - senkrechte Magenta-Lichtstreifen aus gekippten Label-Schildern
-  - leuchtende Glasfront links und rechts vom Eingang mit Billboards dahinter
+  - Leuchtwand aus Billboards links und rechts vom Eingang
   - Leuchtrahmen um das Portal
   - Billboard „NEON TOWER“ über beiden Eingängen
 - **Laufwege**, als Wegmuster auf den Fundamenten:
-  - umlaufender Gang entlang der Fassade (8 m)
+  - umlaufender Gang innen an der Fassade (4 m, neben der 4 m dicken Wand)
   - Hauptgang längs durch die Mitte (16 m breit)
   - 2 Quergänge
 - **6 Bauzonen** (N1–N3, S1–S3), je ca. 64 × 40 m. Der Rand ist mit einer Zonenlinie markiert, die Fläche innen ist frei zum Bauen. An jeder Zone gibt es:
@@ -44,7 +44,7 @@ Die Bilder sind ein vereinfachtes 3D-Modell, erzeugt aus genau den Bauteilen, di
 - **2 Rampenkerne** (je 2 × 3 Fundamente) als Wendelrampe von +4 m bis aufs Dach.
 - **Dachterrasse** auf +24 m mit Geländer und umlaufendem Laufweg. Die Zonenlinie zeigt, wo die nächsten Segmente (12 × 26) aufsetzen.
 
-Die Stückliste mit allen Baukosten steht in [`blueprints/NeonTower_01_Sockel.stueckliste.json`](blueprints/NeonTower_01_Sockel.stueckliste.json). Grob gerechnet: ca. 4 900 Beton, 1 500 Quickwire, 430 Eisenplatten, 430 Quarzkristalle, 210 Stahlträger sowie Kleinkram.
+Die Stückliste mit allen Baukosten steht in [`blueprints/NeonTower_01_Sockel.stueckliste.json`](blueprints/NeonTower_01_Sockel.stueckliste.json). Grob gerechnet: ca. 5 000 Beton, 1 500 Quickwire, 400 Eisenplatten, 400 Quarzkristalle, 180 Stahlträger sowie Kleinkram.
 
 ## Installation
 
@@ -62,6 +62,7 @@ Die Stückliste mit allen Baukosten steht in [`blueprints/NeonTower_01_Sockel.st
 - **Kabel:** Die Anschlüsse sind logisch verbunden. Die Kabel können optisch leicht neben dem Anschlusspunkt sitzen, vor allem am Priority Switch.
 - **Zwischen den Segmenten** verbindet ein Blueprint keine Kabel. Pro Verteiler ziehst du nach dem Stapeln ein Kabel vom Verteilermast zum Verteilermast darüber.
 - **Rampenrichtung** und Schild-Vorderseiten habe ich aus echten Spielständen abgeleitet.
+- **Hochkant-Fundamente** kann man im Spiel normal nicht drehen. Im Blueprint sind sie einfach mit 90° Drehung gespeichert. Das Spiel sollte das übernehmen, getestet ist es aber noch nicht.
 
 ## Selbst neu erzeugen
 

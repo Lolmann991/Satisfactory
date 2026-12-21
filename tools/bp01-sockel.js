@@ -113,7 +113,8 @@ for (let ix = 0; ix < NX; ix++) {
       pattern = 'Zones/ZoneLine'; // Kante, an der das naechste Segment (12 x 26) anschliesst
       rot = iy === 1 ? 0 : iy === NY - 2 ? 2 : ix === 1 ? 3 : 1;
     }
-    bp.foundation('foundation1', cx(ix), cy(iy), ROOF, { pattern, patternRotation: rot });
+    // Aussenring: 4 m starker Betonkranz als oberer Wandabschluss, innen 1 m Dachplatte
+    bp.foundation(ring(ix, iy) ? 'foundation4' : 'foundation1', cx(ix), cy(iy), ROOF, { pattern, patternRotation: rot });
   }
 }
 
@@ -127,49 +128,47 @@ for (let iy = 0; iy < NY; iy++) {
   bp.railing(HX - 25, cy(iy), ROOF, 'Y');
 }
 
-// ------------------------------------------------------------------ Fassade
-function facadeCell(kind, x, y, z, axis) {
-  bp.wall(kind, x, y, z, axis);
-}
+// ------------------------------------------------------------------ Fassade (massiv)
+// Statt Wandteilen: Betonfundamente 8x8x4 m hochkant, 2 Lagen (Unterkante +4 m bis +20 m).
+// Darueber schliesst der 4 m starke Betonkranz der Dachkante an (+20 m bis +24 m).
+const T = 400; // Wandstaerke
+const PANEL_Z = [FLOOR + 400, FLOOR + 1200]; // Mittelpunkte der beiden Lagen
+const SIGN_OFF = 15; // Schilder sitzen direkt auf der Aussenflaeche
 // Front (y=-HY) und Rueckseite (y=+HY)
 for (const side of [-1, 1]) {
-  const y = side * HY;
+  const face = side * HY;
   const out = side < 0 ? '-Y' : '+Y';
   for (let ix = 0; ix < NX; ix++) {
-    const x = cx(ix);
-    for (let c = 0; c < COURSES; c++) {
-      const z = FLOOR + c * 400;
-      if (ENTR.includes(ix) && c < 2) continue; // Eingang 8 m hoch offen
-      if (GLASS.includes(ix) && c < 2) { facadeCell('glass', x, y, z, 'X'); continue; }
-      const window = c === 3 && ix % 3 === 1 && !ENTR.includes(ix) && !GLASS.includes(ix);
-      facadeCell(window ? 'wallWindow' : 'wall', x, y, z, 'X');
-    }
-    // Leuchtwand hinter der Glasfront (wie die Lobby im Konzeptbild)
+    PANEL_Z.forEach((z, layer) => {
+      if (ENTR.includes(ix) && layer === 0) return; // Eingang 8 m hoch offen
+      bp.panel({ x: cx(ix), y: face - side * (T / 2), z }, 'X');
+    });
+    // Leuchtwand neben dem Eingang (wie die Lobby im Konzeptbild)
     if (GLASS.includes(ix)) {
-      for (let c = 0; c < 2; c++) bp.sign('large', { x, y: y - side * 150, z: FLOOR + c * 400 + 200 }, out, { emissive: 10 });
+      for (let c = 0; c < 2; c++) bp.sign('large', { x: cx(ix), y: face + side * SIGN_OFF, z: FLOOR + c * 400 + 200 }, out, { emissive: 10 });
     }
   }
   // Billboard ueber dem Eingang
-  bp.sign('huge', { x: 0, y: y + side * 50, z: FLOOR + 800 + 400 }, out, { text: 'NEON TOWER', fg: PALETTE.anthrazit });
+  bp.sign('huge', { x: 0, y: face + side * SIGN_OFF, z: FLOOR + 800 + 400 }, out, { text: 'NEON TOWER', fg: PALETTE.anthrazit });
   // Leuchtrahmen um das Portal
-  for (let i = 0; i < 12; i++) bp.sign('label', { x: -2400 + 200 + i * 400, y: y + side * 50, z: FLOOR + 800 + 25 }, out);
-  // Vertikale Lichtstreifen
+  for (let i = 0; i < 12; i++) bp.sign('label', { x: -2400 + 200 + i * 400, y: face + side * SIGN_OFF, z: FLOOR + 800 + 25 }, out);
+  // Vertikale Lichtstreifen ueber die ganze Hoehe (bis Oberkante Kranz)
   for (const sx of [-2400, 2400, -8000, 8000]) {
-    for (let c = 0; c < COURSES; c++) bp.sign('label', { x: sx, y: y + side * 50, z: FLOOR + c * 400 + 200 }, out, { vertical: true });
+    for (let c = 0; c < COURSES; c++) {
+      if (Math.abs(sx) === 2400 && c < 2) continue; // neben dem Portal sitzt die Leuchtwand
+      bp.sign('label', { x: sx, y: face + side * SIGN_OFF, z: FLOOR + c * 400 + 200 }, out, { vertical: true });
+    }
   }
 }
 // Seiten (x=-HX und x=+HX)
 for (const side of [-1, 1]) {
-  const x = side * HX;
+  const face = side * HX;
   const out = side < 0 ? '-X' : '+X';
   for (let iy = 0; iy < NY; iy++) {
-    for (let c = 0; c < COURSES; c++) {
-      const window = c === 3 && iy % 3 === 1;
-      facadeCell(window ? 'wallWindow' : 'wall', x, cy(iy), FLOOR + c * 400, 'Y');
-    }
+    for (const z of PANEL_Z) bp.panel({ x: face - side * (T / 2), y: cy(iy), z }, 'Y');
   }
   for (const sy of [-2400, 0, 2400]) {
-    for (let c = 0; c < COURSES; c++) bp.sign('label', { x: x + side * 50, y: sy, z: FLOOR + c * 400 + 200 }, out, { vertical: true });
+    for (let c = 0; c < COURSES; c++) bp.sign('label', { x: face + side * SIGN_OFF, y: sy, z: FLOOR + c * 400 + 200 }, out, { vertical: true });
   }
 }
 // Eckpfeiler mit Positionslicht
@@ -210,7 +209,7 @@ for (const d of DIST) {
   const aisleY = d.aisleDir > 0 ? y0 + 2 * CELL - 250 : y0 + 250; // Seite zum Hauptgang
   const hub = bp.powerPole({ x: midX, y: midY - d.aisleDir * 300, z: FLOOR });
   // Einspeisung an der Aussenfassade
-  const feedX = d.feedSide === '-X' ? -HX - 30 : HX + 30;
+  const feedX = d.feedSide === '-X' ? -HX - 5 : HX + 5; // aussen auf der Betonwand
   const feed = bp.wallOutlet({ x: feedX, y: midY, z: FLOOR + 150 }, d.feedSide);
   bp.wire(feed.conn[0], hub.conn[0]);
   bp.sign('label', { x: feedX + (d.feedSide === '-X' ? -20 : 20), y: midY, z: FLOOR + 350 }, d.feedSide, { text: 'EINSPEISUNG', textAll: true, color: PALETTE.magenta, fg: PALETTE.anthrazit, emissive: 8 });
@@ -225,7 +224,7 @@ for (const d of DIST) {
 // ------------------------------------------------------------------ Schreiben
 const root = path.join(__dirname, '..');
 const res = bp.write(path.join(root, 'blueprints'), {
-  description: 'Neon Tower BP-01 Sockel | 14x28 Fundamente (112x224 m), 24 m hoch | Betonfundamente, Carbonstahl-Finish, Magenta-Leuchtschilder | 6 Bauzonen mit Priority Switches, 2 Rampenkerne, Terrasse',
+  description: 'Neon Tower BP-01 Sockel | 14x28 Fundamente (112x224 m), 24 m hoch | massive Waende aus Betonfundamenten, Carbonstahl-Finish, Magenta-Leuchtschilder | 6 Bauzonen mit Priority Switches, 2 Rampenkerne, Terrasse',
   dims: { x: NX, y: NY, z: 4 },
 });
 fs.mkdirSync(path.join(root, 'vorschau'), { recursive: true });

@@ -183,6 +183,18 @@ class Blueprint {
     return this.add(o);
   }
 
+  // Massive Wand: Betonfundament 8x8x4 m hochkant gestellt (8 m breit, 8 m hoch, 4 m dick).
+  // axis 'X' = Wand laeuft entlang X, 'Y' = entlang Y. center = Mittelpunkt des Blocks.
+  panel(center, axis) {
+    const [tp, rp] = P.foundation4;
+    const rot = axis === 'X' ? quat(0, 0, 90) : quat(0, 90, 0);
+    const o = this.baseEntity(tp, rp, center, rot);
+    Blueprint.customization(o);
+    this.account(rp, 'Betonfundament 8x8x4 m (Wand, hochkant)');
+    this.preview.push({ k: 'concrete', ...center, sx: axis === 'X' ? 800 : 400, sy: axis === 'X' ? 400 : 800, sz: 800 });
+    return this.add(o);
+  }
+
   // Rampe 8x8, steigt 4 m an. riseDir = Weltrichtung, in die es bergauf geht ('+X','-X','+Y','-Y')
   ramp(x, y, zLow, riseDir) {
     const [tp, rp] = P.ramp4;
