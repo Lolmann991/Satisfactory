@@ -1,5 +1,5 @@
 // BP-01 "Sockel": 14 x 28 Fundamente (112 x 224 m), 24 m hoch, massive Aussenwand aus gestapelten Fundamenten.
-// Erzeugt blueprints/NeonTower_01_Sockel.sbp + .sbpcfg und vorschau/sockel.json
+// Erzeugt blueprints/NeonTower_01_Sockel.sbp + .sbpcfg + Stueckliste
 const fs = require('fs');
 const path = require('path');
 const { Blueprint, PALETTE } = require('./lib');
@@ -228,8 +228,6 @@ const res = bp.write(path.join(root, 'blueprints'), {
   description: 'Neon Tower BP-01 Sockel | 14x28 Fundamente (112x224 m), 24 m hoch | massive Waende aus gestapelten Betonfundamenten, Carbonstahl-Finish, Magenta-Leuchtschilder | 8 Bauzonen mit Priority Switches, 2 Rampenkerne, Terrasse',
   dims: { x: NX, y: NY, z: 4 },
 });
-fs.mkdirSync(path.join(root, 'vorschau'), { recursive: true });
-fs.writeFileSync(path.join(root, 'vorschau', 'sockel.json'), JSON.stringify({ size: { x: NX * CELL, y: NY * CELL, z: ROOF }, parts: bp.preview }));
 fs.writeFileSync(path.join(root, 'blueprints', 'NeonTower_01_Sockel.stueckliste.json'), JSON.stringify({ bauteile: bp.counts, kosten: bp.costs }, null, 2));
 console.log('Geschrieben:', res);
 console.log('Bauteile:', bp.counts);

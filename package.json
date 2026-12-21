@@ -7,12 +7,9 @@
     "vorlagen": "node tools/extract-templates.js",
     "sockel": "node tools/bp01-sockel.js",
     "mittelteil": "node tools/bp02-mittelteil.js",
-    "vorschau": "node tools/render-preview.js sockel mittelteil:innen turm:aussen"
+    "mittelteil-hoch": "node tools/bp03-mittelteil-hoch.js"
   },
   "dependencies": {
     "@etothepii/satisfactory-file-parser": "4.1.2"
-  },
-  "devDependencies": {
-    "three": "0.170.0"
   }
 }
