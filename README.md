@@ -5,16 +5,28 @@ Ein modularer Turm im Neon-Look (dunkler Beton mit Carbonstahl-Finish und Magent
 | # | Blueprint | Fläche | Höhe | Status |
 |---|---|---|---|---|
 | 01 | **Sockel / Boden** | 14 × 28 Fundamente (112 × 224 m) | 24 m | ✅ fertig |
-| 02 | Mittelteil Standard | 12 × 26 | 20 m | geplant |
-| 03 | Mittelteil Hoch | 12 × 26 | 36 m | geplant |
+| 02 | **Mittelteil Standard** | 12 × 26 Fundamente (96 × 208 m) | 24 m | ✅ fertig |
+| 03 | Mittelteil Hoch | 12 × 26 | 40 m | geplant |
 | 04 | Deko-/Lichtband | 12 × 26 | 16 m | geplant |
 | 05 | Kommando-Ebene (HUB, Space Elevator, Werkstatt, Blueprint-Designer mit Glasfront) | 12 × 26 | 56 m | geplant |
 | 06 | Dach + Spitze | 12 × 26 | ca. 80 m | geplant |
 
-## Vorschau BP-01 Sockel
+Alle Segmente ab BP-02 haben dieselbe Grundfläche und dasselbe Etagenraster. Du kannst sie in beliebiger Reihenfolge und beliebig oft stapeln. Ihre Höhen sind Vielfache von 8 m, damit die Rampenkerne in jedem Segment auf derselben Seite ankommen und weiterlaufen.
+
+## Vorschau
+
+Sockel mit zwei Mittelteilen:
+
+![Turm aus Sockel und 2 Mittelteilen](vorschau/turm_aussen.png)
+
+Sockel, außen und innen ohne Dach:
 
 ![Außenansicht](vorschau/sockel_aussen.png)
 ![Innenansicht ohne Dach](vorschau/sockel_innen.png)
+
+Mittelteil auf dem Sockel, innen ohne Decke:
+
+![Mittelteil innen](vorschau/mittelteil_innen.png)
 
 Die Bilder sind ein vereinfachtes 3D-Modell, erzeugt aus genau den Bauteilen, die im Blueprint stehen. Im Spiel sieht es detaillierter aus.
 
@@ -43,13 +55,35 @@ Die Bilder sind ein vereinfachtes 3D-Modell, erzeugt aus genau den Bauteilen, di
   - je 4 **Priority Power Switches**: einer pro Zone, Name „ZONE N1 – frei“ usw., Prioritäten 1–8, umbenennbar. West versorgt N1, N2, S1, S2; Ost versorgt N3, N4, S3, S4.
 - **2 Rampenkerne** (je 2 × 3 Fundamente) als Wendelrampe von +4 m bis aufs Dach.
 - **Dachterrasse** auf +24 m mit Geländer. Der 8 m breite Wandkranz ist der umlaufende Laufweg. Die Zonenlinie zeigt, wo die nächsten Segmente (12 × 26) aufsetzen.
+- **Dachplatte = Boden des ersten Mittelteils.** Sie trägt schon die Gänge und Zonenlinien für das Segment darüber.
 
 Die Stückliste mit allen Baukosten steht in [`blueprints/NeonTower_01_Sockel.stueckliste.json`](blueprints/NeonTower_01_Sockel.stueckliste.json). Grob gerechnet: ca. 5 700 Beton, 2 000 Quickwire, 520 Draht, 410 Eisenplatten, 410 Quarzkristalle, 240 Stahlträger sowie Kleinkram.
 
+## BP-02 Mittelteil Standard – Inhalt
+
+- **Aufstellen:** auf die Dachplatte des Sockels oder auf ein anderes Segment, genau innerhalb der gelben Aufsetzkante (12 × 26). Die Rampenkerne und Verteilerräume liegen dann exakt über denen darunter.
+- **Massive Wand:** im Außenring 6 Lagen Betonfundamente 8 × 8 × 4 m flach aufeinander, 0 bis 24 m, 8 m dick.
+- **Kein eigener Boden:** Der Boden ist die Decke darunter. Die eigene Decke (Platten 8 × 8 × 1 m auf +24 m) ist der Boden des nächsten Segments und hat dessen Markierungen schon drauf.
+- **Neon:**
+  - senkrechte Magenta-Streifen in derselben Flucht wie am Sockel, vorne, hinten und an den Seiten
+  - zwei lila leuchtende Panel-Bänder aus Billboards in der Mitte der Front und der Rückseite
+  - Eckpfeiler mit Positionslicht
+- **Laufwege:**
+  - Hauptgang längs (16 m)
+  - 2 Quergänge (Nord-West und Süd-Ost)
+- **4 Bauzonen** (N1, N2, S1, S2), je 72 × 32 m, mit Zonenlinie, Zonenmast Mk3, Leuchtschild und 4 Deckenlampen. Jede Zone grenzt an den Hauptgang.
+- **2 Lagerflächen** („LAGER W“, „LAGER O“, je 40 × 16 m) mit eigenem Mast und 2 Lampen.
+- **Strom:**
+  - 2 Verteilerräume (West und Ost) mit je einem Verteilermast
+  - je 3 **Priority Power Switches** (2 Zonen und 1 Lager), Name „ZONE N1 – frei“ bzw. „LAGER W – frei“, Prioritäten 1–6, umbenennbar
+- **2 Rampenkerne**, je 6 Rampen bis zur Decke. Man kommt an derselben Stelle an, an der die Rampe im Segment darüber weitergeht.
+
+Stückliste: [`blueprints/NeonTower_02_Mittelteil.stueckliste.json`](blueprints/NeonTower_02_Mittelteil.stueckliste.json). Grob gerechnet pro Mittelteil: ca. 3 600 Beton, 1 300 Quickwire, 390 Eisenplatten, 390 Quarzkristalle, 320 Draht, 160 Stahlträger sowie Kleinkram.
+
 ## Installation
 
-1. Lade `blueprints/NeonTower_01_Sockel.sbp` und `blueprints/NeonTower_01_Sockel.sbpcfg` herunter.
-2. Kopiere beide Dateien nach
+1. Lade zu jedem Blueprint die `.sbp`- und die `.sbpcfg`-Datei aus `blueprints/` herunter, z. B. `NeonTower_01_Sockel.sbp` und `NeonTower_01_Sockel.sbpcfg`.
+2. Kopiere die Dateien nach
    `%LOCALAPPDATA%\FactoryGame\Saved\SaveGames\blueprints\<Name deiner Session>\`.
 3. Starte das Spiel bzw. lade den Spielstand neu. Der Blueprint erscheint im Bau-Menü unter Blueprints.
 
@@ -60,7 +94,7 @@ Die Stückliste mit allen Baukosten steht in [`blueprints/NeonTower_01_Sockel.st
 - **Größer als der Blueprint Designer Mk3.** So große Blueprints kann man im Spiel nicht selbst bauen. Diese Datei ist extern erzeugt. Übergroße Blueprints sind aus der Community bekannt, die Datei hat aber noch kein Spiel gesehen.
 - **Ausrichtung der Bodenmuster** (Wegpfeile, Zonenlinien): Die Drehung habe ich geschätzt. Falls ein Muster quer liegt, lässt es sich im Customizer mit einem Klick drehen.
 - **Kabel:** Die Anschlüsse sind logisch verbunden. Die Kabel können optisch leicht neben dem Anschlusspunkt sitzen, vor allem am Priority Switch.
-- **Zwischen den Segmenten** verbindet ein Blueprint keine Kabel. Pro Verteiler ziehst du nach dem Stapeln ein Kabel vom Verteilermast zum Verteilermast darüber.
+- **Zwischen den Segmenten** verbindet ein Blueprint keine Kabel. Pro Verteiler ziehst du nach dem Stapeln ein Kabel vom Verteilermast zum Verteilermast darüber. Die Masten stehen genau übereinander, das Kabel ist etwa 24 m lang und geht durch die Decke.
 - **Rampenrichtung** und Schild-Vorderseiten habe ich aus echten Spielständen abgeleitet.
 
 ## Selbst neu erzeugen
@@ -68,8 +102,11 @@ Die Stückliste mit allen Baukosten steht in [`blueprints/NeonTower_01_Sockel.st
 ```bash
 npm install
 node tools/bp01-sockel.js        # schreibt blueprints/ und vorschau/sockel.json
-node tools/render-preview.js     # rendert die Vorschaubilder (braucht Playwright + Chromium)
+node tools/bp02-mittelteil.js    # schreibt blueprints/, vorschau/mittelteil.json und turm.json (braucht sockel.json)
+node tools/render-preview.js sockel mittelteil:innen turm:aussen   # rendert die Vorschaubilder (braucht Playwright + Chromium)
 ```
+
+Das gemeinsame Etagenraster (Gänge, Zonen, Kerne, Verteiler) steht in `tools/etage.js`.
 
 `tools/vorlagen.json` enthält echte Spielobjekte als Vorlagen. Sie stammen aus den Testdateien von
 [etothepii4/satisfactory-file-parser](https://github.com/etothepii4/satisfactory-file-parser) (MIT) und werden mit

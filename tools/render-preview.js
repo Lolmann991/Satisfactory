@@ -1,12 +1,14 @@
 // Rendert die Vorschaubilder aus vorschau/<name>.json mit three.js im Headless-Chromium.
-// Aufruf: node tools/render-preview.js [sockel]
+// Aufruf: node tools/render-preview.js [sockel] [mittelteil:innen] [turm:aussen]
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
 const root = path.join(__dirname, '..');
-const name = process.argv[2] || 'sockel';
+// Ziele als name:ansicht, z. B. sockel:aussen mittelteil:innen. Nur ein Name = beide Ansichten.
+const args = process.argv.slice(2);
+const jobs = (args.length ? args : ['sockel']).flatMap((a) => (a.includes(':') ? [a.split(':')] : [[a, 'aussen'], [a, 'innen']]));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
 
 const server = http.createServer((req, res) => {
@@ -26,7 +28,7 @@ const server = http.createServer((req, res) => {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
   page.on('console', (m) => m.type() === 'error' && console.error('Browser:', m.text()));
   page.on('pageerror', (e) => console.error('Seitenfehler:', e.message));
-  for (const view of ['aussen', 'innen']) {
+  for (const [name, view] of jobs) {
     await page.goto(`http://localhost:${port}/vorschau/viewer.html?view=${view}&file=${name}.json`);
     await page.waitForFunction(() => window.__ready === true, null, { timeout: 180000 });
     await page.waitForTimeout(1500);

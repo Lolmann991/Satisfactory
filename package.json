@@ -6,7 +6,8 @@
   "scripts": {
     "vorlagen": "node tools/extract-templates.js",
     "sockel": "node tools/bp01-sockel.js",
-    "vorschau": "node tools/render-preview.js"
+    "mittelteil": "node tools/bp02-mittelteil.js",
+    "vorschau": "node tools/render-preview.js sockel mittelteil:innen turm:aussen"
   },
   "dependencies": {
     "@etothepii/satisfactory-file-parser": "4.1.2"

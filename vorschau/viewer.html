@@ -160,20 +160,17 @@ for (const z of [-66, 66]) {
 if (view === 'innen') {
   for (let x = -100; x <= 100; x += 50) for (const z of [-30, 30]) {
     const l = new THREE.PointLight('#fff1e0', 500, 90, 1.5);
-    l.position.set(x, 20, z);
+    l.position.set(x, data.lightY || 20, z);
     scene.add(l);
   }
 }
 
-const camera = new THREE.PerspectiveCamera(view === 'innen' ? 42 : 38, W / H, 1, 3000);
-if (view === 'innen') {
-  camera.position.set(-150, 175, -175);
-  camera.lookAt(10, 0, 5);
-} else {
-  camera.position.set(-205, 48, -215);
-  camera.lookAt(5, 6, 0);
-}
-new OrbitControls(camera, renderer.domElement);
+const cam = (data.camera && data.camera[view]) ||
+  (view === 'innen' ? { pos: [-150, 175, -175], look: [10, 0, 5], fov: 42 } : { pos: [-205, 48, -215], look: [5, 6, 0], fov: 38 });
+const camera = new THREE.PerspectiveCamera(cam.fov, W / H, 1, 3000);
+camera.position.set(...cam.pos);
+camera.lookAt(...cam.look);
+new OrbitControls(camera, renderer.domElement).target.set(...cam.look);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));

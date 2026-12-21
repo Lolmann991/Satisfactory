@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { Blueprint, PALETTE } = require('./lib');
+const ETAGE = require('./etage');
 
 const NX = 28, NY = 14; // Zellen entlang X (Front/Rueckseite) und Y (Seiten)
 const CELL = 800;
@@ -107,6 +108,9 @@ for (let ix = 0; ix < NX; ix++) {
     if (ix === 1 || iy === 1 || ix === NX - 2 || iy === NY - 2) {
       pattern = 'Zones/ZoneLine'; // Kante, an der das naechste Segment (12 x 26) anschliesst
       rot = iy === 1 ? 0 : iy === NY - 2 ? 2 : ix === 1 ? 3 : 1;
+    } else {
+      // Bodenmarkierung fuer das Segment darueber (gemeinsames Etagenraster)
+      ({ pattern = null, patternRotation: rot = 0 } = ETAGE.pattern(ix - 1, iy - 1));
     }
     bp.foundation('foundation1', cx(ix), cy(iy), ROOF, { pattern, patternRotation: rot });
   }
