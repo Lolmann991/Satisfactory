@@ -1,0 +1,24 @@
+{
+  "bauteile": {
+    "Gelaender 8 m": 110,
+    "Leuchtschild 4x0,5 m": 174,
+    "Betonfundament 8x8x4 m": 88,
+    "Betonpfeiler 4x4x4 m": 10,
+    "Leuchtschild 0,5x0,5 m": 4,
+    "Strommast Mk3": 7,
+    "Priority Power Switch": 5,
+    "Stromkabel": 10
+  },
+  "kosten": {
+    "IronRod": 220,
+    "IronPlate": 700,
+    "QuartzCrystal": 700,
+    "Cement": 490,
+    "HighSpeedConnector": 24,
+    "SteelPipe": 14,
+    "Rubber": 21,
+    "SteelPlate": 30,
+    "HighSpeedWire": 250,
+    "Cable": 10
+  }
+}

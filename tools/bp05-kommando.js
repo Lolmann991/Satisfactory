@@ -8,6 +8,7 @@ const path = require('path');
 const { Blueprint, PALETTE } = require('./lib');
 const { buildCores, SIGN_OFF } = require('./segment');
 const E = require('./etage');
+const DACH = require('./dach');
 
 const { NX, NY, CELL, cx, cy, ex, ey, HX, HY } = E;
 const COURSES = 14;
@@ -67,7 +68,8 @@ for (let jx = 0; jx < NX; jx++) {
       const top = (k + 1) * 400;
       if (inWindow(jx, jy) && k >= WINDOW_COURSES[0] && k <= WINDOW_COURSES[1]) continue;
       // unterste Lage hinter dem Fenster = Laufgang an der Glasfront
-      const opts = inWindow(jx, jy) && k === 0 ? { pattern: 'Pathways/PathStraight', patternRotation: 0 } : {};
+      let opts = inWindow(jx, jy) && k === 0 ? { pattern: 'Pathways/PathStraight', patternRotation: 0 } : {};
+      if (k === COURSES - 1) opts = DACH.pattern(jx, jy); // Wandkrone = Promenade auf dem Dach
       bp.foundation('foundation4', cx(jx), cy(jy), top, opts);
     }
   }
@@ -87,15 +89,11 @@ for (let jx = 1; jx < NX - 1; jx++) {
 
 // ------------------------------------------------------------------ Decke = Boden fuers Dach (BP-06)
 // Ueber dem Space Elevator bleibt ein 56 x 56 m Schacht offen (er ist 118 m hoch).
+// Die Markierung der Decke ist der Grundriss des Dachs (tools/dach.js).
 for (let jx = 1; jx < NX - 1; jx++) {
   for (let jy = 1; jy < NY - 1; jy++) {
     if (E.coreHole(jx, jy) || inR(AREAS.SE, jx, jy)) continue;
-    let opts = {};
-    const se = AREAS.SE;
-    if (jy === se.y1 + 1 && jx >= se.x0 && jx <= se.x1) opts = { pattern: 'Zones/ZoneLine', patternRotation: 0 };
-    else if (jx === se.x0 - 1 && jy >= se.y0 && jy <= se.y1) opts = { pattern: 'Zones/ZoneLine', patternRotation: 1 };
-    else if (jx === se.x1 + 1 && jy >= se.y0 && jy <= se.y1) opts = { pattern: 'Zones/ZoneLine', patternRotation: 3 };
-    bp.foundation('foundation1', cx(jx), cy(jy), HEIGHT, opts);
+    bp.foundation('foundation1', cx(jx), cy(jy), HEIGHT, DACH.pattern(jx, jy));
   }
 }
 

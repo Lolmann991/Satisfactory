@@ -10,7 +10,8 @@
     "mittelteil-hoch": "node tools/bp03-mittelteil-hoch.js",
     "lichtband": "node tools/bp04-lichtband.js",
     "kommando": "node tools/bp05-kommando.js",
-    "werkstatt": "node tools/bp05b-werkstatt.js"
+    "werkstatt": "node tools/bp05b-werkstatt.js",
+    "dach": "node tools/bp06-dach.js"
   },
   "dependencies": {
     "@etothepii/satisfactory-file-parser": "4.1.2"

@@ -10,9 +10,18 @@ Ein modularer Turm im Neon-Look (dunkler Beton mit Carbonstahl-Finish und Magent
 | 04 | **Deko-/Lichtband** | 12 × 26 Fundamente (96 × 208 m) | 16 m | ✅ fertig |
 | 05 | **Kommando-Ebene** (HUB, Space Elevator, Werkstatt, Blueprint Designer hinter Fensterfront) | 12 × 26 Fundamente (96 × 208 m) | 56 m | ✅ fertig |
 | 05b | **Werkstatt-Einrichtung** (M.A.M., Craft Benches, Equipment Workshops) | 3 × 5 Fundamente (24 × 40 m) | – | ✅ fertig |
-| 06 | Dach + Spitze | 12 × 26 | ca. 80 m | geplant |
+| 06 | **Dach + Spitze** | 12 × 26 Fundamente (96 × 208 m) | Spitze 80 m | ✅ fertig |
 
 Alle Segmente ab BP-02 haben dieselbe Grundfläche und dasselbe Etagenraster. Du kannst sie in beliebiger Reihenfolge und beliebig oft stapeln. Ihre Höhen sind Vielfache von 8 m, damit die Rampenkerne in jedem Segment auf derselben Seite ankommen und weiterlaufen.
+
+**Aufbau von unten nach oben:**
+
+1. BP-01 Sockel
+2. beliebig viele Mittelteile in beliebiger Reihenfolge: BP-02 (24 m), BP-03 (40 m), BP-04 (16 m)
+3. BP-05 Kommando-Ebene (danach BP-05b auf die Werkstatt-Fläche)
+4. BP-06 Dach + Spitze
+
+Beispiel: Sockel + BP-02 + BP-04 + BP-03 + BP-05 + Dach ergibt 160 m bis zum Dach und 240 m bis zur Spitze.
 
 ## BP-01 Sockel – Inhalt
 
@@ -140,6 +149,25 @@ Ein kleiner Zusatz-Blueprint für die Werkstatt-Fläche der Kommando-Ebene. Er i
 
 Stückliste: [`blueprints/NeonTower_05b_Werkstatt.stueckliste.json`](blueprints/NeonTower_05b_Werkstatt.stueckliste.json).
 
+## BP-06 Dach + Spitze – Inhalt
+
+Kommt auf die Kommando-Ebene (BP-05). Das Dach hat keinen eigenen Boden: Es ist die Decke von BP-05, und die trägt schon die Wege und Zonenlinien des Dachs.
+
+- **Spitze** aus flach gestapelten Betonfundamenten, 80 m hoch:
+  - Fuß 32 × 32 m, 16 m hoch
+  - darauf 16 × 16 m bis 40 m
+  - darauf eine Säule aus Betonpfeilern 4 × 4 m bis 80 m
+  - Magenta-Streifen auf allen Seiten, Leuchtbänder an den Stufenkanten, Positionslichter ganz oben
+- **Space Elevator:** Der Schacht bleibt offen, rundherum Geländer und Warnschilder. Der Space Elevator ragt 66 m über das Dach, die Spitze 80 m.
+- **Promenade:** Die 8 m breite Wandkrone läuft ringsum, mit Geländer an der Außenkante.
+- **Rampenausstiege:** Beide Rampenkerne kommen oben an. Die Öffnungen sind mit Geländern gesichert und beschildert.
+- **5 Dachzonen** (DACH W, S, NO, O, SO) mit Zonenlinie, Mast und Leuchtschild, z. B. für Kraftwerke oder einen Radarturm.
+- **Strom:**
+  - 2 Dachverteiler, jeweils genau über dem Verteilermast von BP-05 (Kabel ca. 52 m senkrecht)
+  - 5 **Priority Power Switches** „DACH W – frei“ usw., Prioritäten 1–5, umbenennbar
+
+Stückliste: [`blueprints/NeonTower_06_Dach.stueckliste.json`](blueprints/NeonTower_06_Dach.stueckliste.json). Grob gerechnet: ca. 500 Beton, 700 Eisenplatten, 700 Quarzkristalle, 250 Quickwire, 220 Eisenstangen sowie Kleinkram.
+
 ## Installation
 
 1. Lade zu jedem Blueprint die `.sbp`- und die `.sbpcfg`-Datei aus `blueprints/` herunter, z. B. `NeonTower_01_Sockel.sbp` und `NeonTower_01_Sockel.sbpcfg`.
@@ -156,7 +184,7 @@ Stückliste: [`blueprints/NeonTower_05b_Werkstatt.stueckliste.json`](blueprints/
 - **Kabel:** Die Anschlüsse sind logisch verbunden. Die Kabel können optisch leicht neben dem Anschlusspunkt sitzen, vor allem am Priority Switch.
 - **Zwischen den Segmenten** verbindet ein Blueprint keine Kabel. Pro Verteiler ziehst du nach dem Stapeln ein Kabel vom Verteilermast zum Verteilermast darüber. Die Masten stehen genau übereinander, das Kabel ist etwa 24 m lang und geht durch die Decke.
 - **Rampenrichtung** und Schild-Vorderseiten habe ich aus echten Spielständen abgeleitet.
-- **Kommando-Ebene oben lassen:** Über BP-05 gehört nur das Dach. Ein anderes Segment darüber würde den Schacht des Space Elevators zudecken.
+- **Kommando-Ebene oben lassen:** Über BP-05 gehört nur das Dach (BP-06). Ein anderes Segment darüber würde den Schacht des Space Elevators zudecken.
 - **Werkstatt-Geräte (BP-05b):** Wie herum M.A.M., Craft Bench und Workshop nach vorne zeigen, weiß ich nicht sicher. Sie stehen alle gleich gedreht. Falls dir eine Seite nicht passt, bau das Gerät einfach neu.
 
 ## Selbst neu erzeugen
@@ -169,9 +197,10 @@ node tools/bp03-mittelteil-hoch.js  # BP-03
 node tools/bp04-lichtband.js        # BP-04
 node tools/bp05-kommando.js         # BP-05
 node tools/bp05b-werkstatt.js       # BP-05b
+node tools/bp06-dach.js             # BP-06
 ```
 
-Das gemeinsame Etagenraster (Gänge, Zonen, Kerne, Verteiler) steht in `tools/etage.js`, der gemeinsame Segment-Aufbau in `tools/segment.js`.
+Das gemeinsame Etagenraster (Gänge, Zonen, Kerne, Verteiler) steht in `tools/etage.js`, der gemeinsame Segment-Aufbau in `tools/segment.js`, der Dach-Grundriss in `tools/dach.js`.
 
 `tools/vorlagen.json` enthält echte Spielobjekte als Vorlagen. Sie stammen aus den Testdateien von
 [etothepii4/satisfactory-file-parser](https://github.com/etothepii4/satisfactory-file-parser) (MIT) und werden mit
