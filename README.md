@@ -7,7 +7,7 @@ Ein modularer Turm im Neon-Look (dunkler Beton mit Carbonstahl-Finish und Magent
 | 01 | **Sockel / Boden** | 14 × 28 Fundamente (112 × 224 m) | 24 m | ✅ fertig |
 | 02 | **Mittelteil Standard** | 12 × 26 Fundamente (96 × 208 m) | 24 m | ✅ fertig |
 | 03 | **Mittelteil Hoch** | 12 × 26 Fundamente (96 × 208 m) | 40 m | ✅ fertig |
-| 04 | Deko-/Lichtband | 12 × 26 | 16 m | geplant |
+| 04 | **Deko-/Lichtband** | 12 × 26 Fundamente (96 × 208 m) | 16 m | ✅ fertig |
 | 05 | Kommando-Ebene (HUB, Space Elevator, Werkstatt, Blueprint-Designer mit Glasfront) | 12 × 26 | 56 m | geplant |
 | 06 | Dach + Spitze | 12 × 26 | ca. 80 m | geplant |
 
@@ -84,6 +84,20 @@ Gleiches Etagenraster wie BP-02, aber 40 m hoch: für hohe Maschinen, die in 24 
 
 Stückliste: [`blueprints/NeonTower_03_MittelteilHoch.stueckliste.json`](blueprints/NeonTower_03_MittelteilHoch.stueckliste.json). Grob gerechnet: ca. 5 500 Beton, 1 500 Quickwire, 610 Eisenplatten, 610 Quarzkristalle, 380 Draht, 180 Stahlträger, 130 ummantelte Industrieträger sowie Kleinkram.
 
+## BP-04 Deko-/Lichtband – Inhalt
+
+Eine niedrige Etage mit auffälliger Fassade. Setz sie zwischen die Mittelteile, um den Turm optisch zu gliedern. Gleiches Raster, passt auf und unter alle anderen Segmente.
+
+- **Massive Wand:** 4 Lagen Betonfundamente 8 × 8 × 4 m flach aufeinander, 0 bis 16 m, 8 m dick.
+- **Neon-Band** rundherum, ohne Unterbrechung über die Ecken:
+  - in der Mitte 2 Reihen Magenta (zusammen 1 m hoch) auf +8 m
+  - je eine lila Linie 2 m darüber und darunter
+  - keine Eckpfeiler, damit das Band um die Ecken läuft; dafür Positionslichter an den oberen Ecken
+- **Billboard 16 × 8 m „NEON TOWER“** in der Mitte von Front und Rückseite, das Band läuft links und rechts davon weg.
+- **Innen** wie BP-02, nur 15 m hoch: Hauptgang, 2 Quergänge, 4 Bauzonen, 2 Lager, 6 Priority Power Switches, 2 Rampenkerne mit je 4 Rampen. Gut für Lager, Logistik oder flache Maschinen.
+
+Stückliste: [`blueprints/NeonTower_04_Lichtband.stueckliste.json`](blueprints/NeonTower_04_Lichtband.stueckliste.json). Grob gerechnet: ca. 2 700 Beton, 2 400 Eisenplatten, 2 400 Quarzkristalle (fast alles für die 588 Leuchtschilder), 1 300 Quickwire, 320 Draht, 160 Stahlträger sowie Kleinkram.
+
 ## Installation
 
 1. Lade zu jedem Blueprint die `.sbp`- und die `.sbpcfg`-Datei aus `blueprints/` herunter, z. B. `NeonTower_01_Sockel.sbp` und `NeonTower_01_Sockel.sbpcfg`.
@@ -108,6 +122,7 @@ npm install
 node tools/bp01-sockel.js           # BP-01
 node tools/bp02-mittelteil.js       # BP-02
 node tools/bp03-mittelteil-hoch.js  # BP-03
+node tools/bp04-lichtband.js        # BP-04
 ```
 
 Das gemeinsame Etagenraster (Gänge, Zonen, Kerne, Verteiler) steht in `tools/etage.js`, der gemeinsame Segment-Aufbau in `tools/segment.js`.

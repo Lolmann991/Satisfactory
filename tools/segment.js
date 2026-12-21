@@ -1,16 +1,54 @@
 // Turmsegment 12 x 26 Fundamente (96 x 208 m), stapelbar auf Sockel oder anderem Segment.
-// Wird von BP-02 (Mittelteil Standard) und BP-03 (Mittelteil Hoch) benutzt.
+// Wird von BP-02 (Mittelteil Standard), BP-03 (Mittelteil Hoch) und BP-04 (Lichtband) benutzt.
 const { PALETTE } = require('./lib');
 const E = require('./etage');
 
 const { NX, NY, CELL, cx, cy, ex, ey, HX, HY } = E;
 const SIGN_OFF = 15; // Schilder sitzen direkt auf der Betonflaeche
 
+// opts.facade      eigene Fassade (bp, { courses, HEIGHT }) statt der Standard-Fassade
 // opts.courses     Wandlagen a 4 m (gerade Zahl, damit die Rampen immer an derselben Stelle ankommen)
 // opts.panels      Lagen mit lila Panel-Band in der Mitte der Front/Rueckseite
 // opts.sideBoard   Lage (unten) fuer ein Billboard 16x8 m "NEON TOWER" an beiden Seiten, oder null
 // opts.galerie     Hoehe (cm) einer Galerie ueber dem Hauptgang, oder null
-function buildSegment(bp, { courses, panels, sideBoard = null, galerie = null }) {
+
+// Standard-Fassade: senkrechte Magenta-Streifen in der Flucht des Sockels, lila Panel-Baender,
+// optional Billboards an den Seiten, Eckpfeiler mit Positionslicht
+function standardFacade(bp, { courses, panels, sideBoard, HEIGHT }) {
+  for (const side of [-1, 1]) {
+    // Front und Rueckseite: Lichtstreifen in der Flucht des Sockels + Panel-Baender in der Mitte
+    const face = side * HY;
+    const out = side < 0 ? '-Y' : '+Y';
+    for (const sx of [-2400, 2400, -8000, 8000]) {
+      for (let c = 0; c < courses; c++) bp.sign('label', { x: sx, y: face + side * SIGN_OFF, z: c * 400 + 200 }, out, { vertical: true });
+    }
+    for (let jx = 10; jx <= 15; jx++) {
+      for (const c of panels) bp.sign('large', { x: cx(jx), y: face + side * SIGN_OFF, z: c * 400 + 200 }, out, { color: PALETTE.lila, emissive: 5 });
+    }
+  }
+  for (const side of [-1, 1]) {
+    // Seiten: 3 Lichtstreifen, ebenfalls in der Flucht des Sockels
+    const face = side * HX;
+    const out = side < 0 ? '-X' : '+X';
+    for (const sy of [-2400, 0, 2400]) {
+      for (let c = 0; c < courses; c++) {
+        if (sideBoard !== null && sy === 0 && (c === sideBoard || c === sideBoard + 1)) continue; // dort haengt das Billboard
+        bp.sign('label', { x: face + side * SIGN_OFF, y: sy, z: c * 400 + 200 }, out, { vertical: true });
+      }
+    }
+    if (sideBoard !== null) bp.sign('huge', { x: face + side * SIGN_OFF, y: 0, z: sideBoard * 400 + 400 }, out, { text: 'NEON TOWER', fg: PALETTE.anthrazit });
+  }
+  // Eckpfeiler mit Positionslicht
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      for (let c = 0; c < courses; c++) bp.pillar(sx * HX, sy * HY, c * 400);
+      bp.sign('tiny', { x: sx * HX, y: sy * (HY + 200 + 15), z: HEIGHT - 100 }, sy < 0 ? '-Y' : '+Y');
+      bp.sign('tiny', { x: sx * (HX + 200 + 15), y: sy * HY, z: HEIGHT - 100 }, sx < 0 ? '-X' : '+X');
+    }
+  }
+}
+
+function buildSegment(bp, { courses, panels = [], sideBoard = null, galerie = null, facade = null }) {
   if (courses % 2) throw new Error('Segmenthoehe muss ein Vielfaches von 8 m sein');
   const HEIGHT = courses * 400;
 
@@ -57,37 +95,7 @@ function buildSegment(bp, { courses, panels, sideBoard = null, galerie = null })
   }
 
   // ---------------------------------------------------------------- Neon-Fassade
-  for (const side of [-1, 1]) {
-    // Front und Rueckseite: Lichtstreifen in der Flucht des Sockels + Panel-Baender in der Mitte
-    const face = side * HY;
-    const out = side < 0 ? '-Y' : '+Y';
-    for (const sx of [-2400, 2400, -8000, 8000]) {
-      for (let c = 0; c < courses; c++) bp.sign('label', { x: sx, y: face + side * SIGN_OFF, z: c * 400 + 200 }, out, { vertical: true });
-    }
-    for (let jx = 10; jx <= 15; jx++) {
-      for (const c of panels) bp.sign('large', { x: cx(jx), y: face + side * SIGN_OFF, z: c * 400 + 200 }, out, { color: PALETTE.lila, emissive: 5 });
-    }
-  }
-  for (const side of [-1, 1]) {
-    // Seiten: 3 Lichtstreifen, ebenfalls in der Flucht des Sockels
-    const face = side * HX;
-    const out = side < 0 ? '-X' : '+X';
-    for (const sy of [-2400, 0, 2400]) {
-      for (let c = 0; c < courses; c++) {
-        if (sideBoard !== null && sy === 0 && (c === sideBoard || c === sideBoard + 1)) continue; // dort haengt das Billboard
-        bp.sign('label', { x: face + side * SIGN_OFF, y: sy, z: c * 400 + 200 }, out, { vertical: true });
-      }
-    }
-    if (sideBoard !== null) bp.sign('huge', { x: face + side * SIGN_OFF, y: 0, z: sideBoard * 400 + 400 }, out, { text: 'NEON TOWER', fg: PALETTE.anthrazit });
-  }
-  // Eckpfeiler mit Positionslicht
-  for (const sx of [-1, 1]) {
-    for (const sy of [-1, 1]) {
-      for (let c = 0; c < courses; c++) bp.pillar(sx * HX, sy * HY, c * 400);
-      bp.sign('tiny', { x: sx * HX, y: sy * (HY + 200 + 15), z: HEIGHT - 100 }, sy < 0 ? '-Y' : '+Y');
-      bp.sign('tiny', { x: sx * (HX + 200 + 15), y: sy * HY, z: HEIGHT - 100 }, sx < 0 ? '-X' : '+X');
-    }
-  }
+  (facade || standardFacade)(bp, { courses, panels, sideBoard, HEIGHT });
 
   // ---------------------------------------------------------------- Galerie ueber dem Hauptgang
   // Laufweg (jy 5) + Trasse fuer Foerderbaender/Rohre (jy 6), erreichbar ueber die Rampenkerne.
@@ -168,4 +176,4 @@ function buildSegment(bp, { courses, panels, sideBoard = null, galerie = null })
   return { HEIGHT };
 }
 
-module.exports = { buildSegment };
+module.exports = { buildSegment, SIGN_OFF };
