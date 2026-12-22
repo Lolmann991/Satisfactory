@@ -10,7 +10,7 @@ const { Parser } = require('@etothepii/satisfactory-file-parser');
 
 const dir = process.argv[2];
 if (!dir) {
-  console.error('Bitte den Ordner mit 269.sav und two-foundations-1-2.sbp angeben.');
+  console.error('Bitte den Ordner mit 269.sav, Unlock-1.1.sav und two-foundations-1-2.sbp angeben.');
   process.exit(1);
 }
 
@@ -26,12 +26,17 @@ const save = Parser.ParseSave('269', read('269.sav'));
 const all = [];
 for (const lvl of Object.values(save.levels)) all.push(...lvl.objects);
 
-function withComponents(typeFragment) {
-  const obj = all.find((o) => o.typePath.endsWith(typeFragment));
+function withComponents(typeFragment, objects = all) {
+  const obj = objects.find((o) => o.typePath.endsWith(typeFragment));
   if (!obj) throw new Error('Vorlage fehlt: ' + typeFragment);
-  const comps = all.filter((c) => c.instanceName.startsWith(obj.instanceName + '.'));
+  const comps = objects.filter((c) => c.instanceName.startsWith(obj.instanceName + '.'));
   return { obj, comps };
 }
+
+// 3) Fahrstuhl gibt es erst ab Spielversion 1.1
+const save11 = Parser.ParseSave('Unlock-1.1', read('Unlock-1.1.sav'));
+const all11 = [];
+for (const lvl of Object.values(save11.levels)) all11.push(...lvl.objects);
 
 const templates = {
   foundation,
@@ -41,7 +46,12 @@ const templates = {
   signLabel: withComponents('Build_StandaloneWidgetSign_SmallVeryWide_C'),
   signHuge: withComponents('Build_StandaloneWidgetSign_Huge_C'),
   powerLine: withComponents('Build_PowerLine_C'),
-  // Werkstatt (BP-05b): nur Kundendaten, Rezept und ein FactoryLegs-Bauteil, keine Inventardaten
+  wallOutletMk2: withComponents('Build_PowerPoleWall_Mk2_C'),
+  floodlightWall: withComponents('Build_FloodlightWall_C'),
+  elevator: withComponents('Build_Elevator_C', all11),
+  elevatorStop: withComponents('Build_ElevatorFloorStop_C', all11),
+  sinkShop: withComponents('Build_ResourceSinkShop_C'),
+  // Werkstatt: nur Kundendaten, Rezept und ein FactoryLegs-Bauteil, keine Inventardaten
   workBench: withComponents('Build_WorkBench_C'),
   workshop: withComponents('Build_Workshop_C'),
   mam: withComponents('Build_Mam_C'),

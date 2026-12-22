@@ -17,6 +17,9 @@ const P = {
   glass: ['/Game/FactoryGame/Buildable/Building/Wall/Build_Wall_Window_Thin_8x4_01.Build_Wall_Window_Thin_8x4_01_C', '/Game/FactoryGame/Recipes/Buildings/Walls/Recipe_Wall_Window_Thin_8x4_01.Recipe_Wall_Window_Thin_8x4_01_C'],
   railing: ['/Game/FactoryGame/Buildable/Building/Fence/Build_Railing_01.Build_Railing_01_C', '/Game/FactoryGame/Recipes/Buildings/Fence/Recipe_Railing_01.Recipe_Railing_01_C'],
   pillar: ['/Game/FactoryGame/Buildable/Building/Foundation/Build_PillarMiddle_Concrete.Build_PillarMiddle_Concrete_C', '/Game/FactoryGame/Recipes/Buildings/Foundations/Recipe_PillarMiddle_Concrete.Recipe_PillarMiddle_Concrete_C'],
+  catwalkStairs: ['/Game/FactoryGame/Buildable/Building/Catwalk/Build_CatwalkStairs.Build_CatwalkStairs_C', '/Game/FactoryGame/Recipes/Buildings/Catwalks/Recipe_Catwalk_Stairs.Recipe_Catwalk_Stairs_C'],
+  catwalkCorner: ['/Game/FactoryGame/Buildable/Building/Catwalk/Build_CatwalkCorner.Build_CatwalkCorner_C', '/Game/FactoryGame/Recipes/Buildings/Catwalks/Recipe_Catwalk_Turn.Recipe_Catwalk_Turn_C'],
+  catwalkCross: ['/Game/FactoryGame/Buildable/Building/Catwalk/Build_CatwalkCross.Build_CatwalkCross_C', '/Game/FactoryGame/Recipes/Buildings/Catwalks/Recipe_Catwalk_Cross.Recipe_Catwalk_Cross_C'],
   prioSwitch: ['/Game/FactoryGame/Buildable/Factory/PriorityPowerSwitch/Build_PriorityPowerSwitch.Build_PriorityPowerSwitch_C', '/Game/FactoryGame/Recipes/Buildings/Recipe_PriorityPowerSwitch.Recipe_PriorityPowerSwitch_C'],
   signTiny: ['/Game/FactoryGame/Buildable/Factory/SignDigital/Build_StandaloneWidgetSign_Square_Tiny.Build_StandaloneWidgetSign_Square_Tiny_C', '/Game/FactoryGame/Recipes/Buildings/Recipe_StandaloneWidgetSign_Square_Tiny.Recipe_StandaloneWidgetSign_Square_Tiny_C'],
   signLarge: ['/Game/FactoryGame/Buildable/Factory/SignDigital/Build_StandaloneWidgetSign_Large.Build_StandaloneWidgetSign_Large_C', '/Game/FactoryGame/Recipes/Buildings/Recipe_StandaloneWidgetSign_Large.Recipe_StandaloneWidgetSign_Large_C'],
@@ -39,6 +42,15 @@ const COST = {
   Recipe_StandaloneWidgetSign_Large_C: { SteelPlateReinforced: 3, CopperSheet: 4, CrystalOscillator: 1 },
   Recipe_StandaloneWidgetSign_Huge_C: { SteelPlateReinforced: 12, CopperSheet: 20, CrystalOscillator: 5 },
   Recipe_PowerPoleWall_C: { Wire: 4, IronRod: 1 },
+  Recipe_PowerPoleWallMk2_C: { HighSpeedWire: 8, IronRod: 2 },
+  Recipe_FloodlightWall_C: { HighSpeedWire: 25, CopperSheet: 4, SteelPlateReinforced: 2 },
+  Recipe_Catwalk_Stairs_C: { IronRod: 2, IronPlate: 1 },
+  Recipe_Catwalk_Turn_C: { IronRod: 2, IronPlate: 1 },
+  Recipe_Catwalk_Cross_C: { IronRod: 2, IronPlate: 1 },
+  Recipe_ResourceSinkShop_C: { IronScrew: 200, IronPlate: 10, Cable: 10 },
+  // Fahrstuhl: Rezept je Hoeheneinheit; hier je 4 m gerechnet (Naeherung)
+  Recipe_Elevator_C: { SteelPlate: 1, Silica: 1 },
+  Recipe_ElevatorFloorStop_C: { ModularFrame: 2, Motor: 1, SteelPlate: 5 },
   Recipe_PowerPoleMk3_C: { HighSpeedConnector: 2, SteelPipe: 2, Rubber: 3 },
   Recipe_PowerLine_C: { Cable: 1 },
   Recipe_CeilingLight_C: { HighSpeedWire: 50, Wire: 16, SteelPlate: 6 },
@@ -84,12 +96,14 @@ function local(pos, yaw, off) {
   return { x: pos.x + off.x * c - off.y * s, y: pos.y + off.x * s + off.y * c, z: pos.z + off.z };
 }
 
+// Drehung von Wandteilen: lokal +X zeigt von der Wand weg (gemessen an echten Spielstaenden)
+const FACE_YAW = { '+X': 0, '-X': 180, '+Y': 90, '-Y': -90 };
+
 // ---------------------------------------------------------------- Blueprint
 class Blueprint {
   constructor(name) {
     this.name = name;
     this.objects = [];
-    this.preview = []; // vereinfachtes Modell fuer die Vorschau
     this.recipes = new Set();
     this.costs = {};
     this.counts = {};
@@ -101,12 +115,12 @@ class Blueprint {
     return `Persistent_Level:PersistentLevel.${cls}_${this.nextId--}`;
   }
 
-  account(recipePath, label) {
+  account(recipePath, label, times = 1) {
     this.recipes.add(recipePath);
     const key = recipePath.split('.').pop();
     const c = COST[key];
     if (!c) throw new Error('Kosten fehlen fuer ' + key);
-    for (const [item, n] of Object.entries(c)) this.costs[item] = (this.costs[item] || 0) + n;
+    for (const [item, n] of Object.entries(c)) this.costs[item] = (this.costs[item] || 0) + n * times;
     this.counts[label] = (this.counts[label] || 0) + 1;
   }
 
@@ -182,7 +196,6 @@ class Blueprint {
     const o = this.baseEntity(tp, rp, { x, y, z: zTop - h / 2 }, quat(opts.yaw || 0));
     Blueprint.customization(o, opts);
     this.account(rp, kind === 'foundation4' ? 'Betonfundament 8x8x4 m' : 'Betonfundament 8x8x1 m');
-    this.preview.push({ k: 'concrete', x, y, z: zTop - h / 2, sx: 800, sy: 800, sz: h, pattern: opts.pattern || null, rot: opts.patternRotation || 0 });
     return this.add(o);
   }
 
@@ -194,7 +207,6 @@ class Blueprint {
     const o = this.baseEntity(tp, rp, { x, y, z: zLow + 200 }, quat(yaw));
     Blueprint.customization(o, { pattern: 'Pathways/PathStraight', patternRotation: 0 });
     this.account(rp, 'Betonrampe 8x8x4 m');
-    this.preview.push({ k: 'ramp', x, y, z: zLow, rise: riseDir });
     return this.add(o);
   }
 
@@ -205,7 +217,6 @@ class Blueprint {
     Blueprint.customization(o);
     const label = { wall: 'Betonwand 8x4 m', wallWindow: 'Betonwand mit Fenster', glass: 'Glaswand 8x4 m' }[kind];
     this.account(rp, label);
-    this.preview.push({ k: kind, x, y, z: zBottom + 200, sx: axis === 'X' ? 800 : 50, sy: axis === 'X' ? 50 : 800, sz: 400 });
     return this.add(o);
   }
 
@@ -214,7 +225,6 @@ class Blueprint {
     const o = this.baseEntity(tp, rp, { x, y, z }, quat(axis === 'X' ? 90 : 0));
     Blueprint.customization(o);
     this.account(rp, 'Gelaender 8 m');
-    this.preview.push({ k: 'railing', x, y, z: z + 50, sx: axis === 'X' ? 800 : 10, sy: axis === 'X' ? 10 : 800, sz: 100 });
     return this.add(o);
   }
 
@@ -223,7 +233,6 @@ class Blueprint {
     const o = this.baseEntity(tp, rp, { x, y, z: zBottom + 200 }, quat(0));
     Blueprint.customization(o);
     this.account(rp, 'Betonpfeiler 4x4x4 m');
-    this.preview.push({ k: 'pillar', x, y, z: zBottom + 200, sx: 400, sy: 400, sz: 400 });
     return this.add(o);
   }
 
@@ -253,20 +262,23 @@ class Blueprint {
     this.account(o.properties.mBuiltWithRecipe.value.pathName, label);
     const horiz = facing.endsWith('Y') ? 'X' : 'Y';
     const ww = vertical ? h : w, hh = vertical ? w : h;
-    this.preview.push({ k: 'glow', x: center.x, y: center.y, z: center.z, sx: horiz === 'X' ? ww : 20, sy: horiz === 'Y' ? ww : 20, sz: hh, color, text });
     return this.add(o, comps);
   }
 
   // ---------------------------------------------------------------- Werkstatt
   // kind: 'workBench' (Craft Bench), 'workshop' (Equipment Workshop), 'mam' (M.A.M.); Drehpunkt am Boden
   machine(kind, pos, yaw = 0) {
-    const label = { workBench: 'Craft Bench', workshop: 'Equipment Workshop', mam: 'M.A.M.' }[kind];
+    const label = { workBench: 'Craft Bench', workshop: 'Equipment Workshop', mam: 'M.A.M.', sinkShop: 'AWESOME Shop' }[kind];
     const { o, comps } = this.fromTemplate(kind, pos, quat(yaw));
     // Anstrich bleibt wie im echten Spielstand (Standard-Farbslot 0), kein Finish auf Maschinen
     // Fuesse berechnet das Spiel beim Aufstellen neu
     for (const c of comps) if (c.properties.mCachedFeetOffset) c.properties.mCachedFeetOffset.values = [];
+    if (kind === 'sinkShop') {
+      // Laufzeitwerte aus dem Beispielspielstand entfernen, Komponenten-Verweise anpassen
+      for (const k of Object.keys(o.properties)) if (/Productivity|mIsProducing|mTimeSince/.test(k)) delete o.properties[k];
+      for (const [k, n] of [['mShopInventory', 'ShopInventory'], ['mPowerInfo', 'powerInfo'], ['mInventoryPotential', 'InventoryPotential']]) o.properties[k].value.pathName = `${o.instanceName}.${n}`;
+    }
     this.account(o.properties.mBuiltWithRecipe.value.pathName, label);
-    this.preview.push({ k: 'machine', x: pos.x, y: pos.y, z: pos.z });
     return this.add(o, comps);
   }
 
@@ -275,21 +287,77 @@ class Blueprint {
     const { o, comps } = this.fromTemplate('powerPoleMk3', pos, quat(yaw));
     Blueprint.customization(o);
     this.account(o.properties.mBuiltWithRecipe.value.pathName, 'Strommast Mk3');
-    this.preview.push({ k: 'pole', x: pos.x, y: pos.y, z: pos.z + 450, sx: 60, sy: 60, sz: 900 });
     this.add(o, comps);
     return { o, comps, conn: [{ comp: comps[0], at: local(pos, yaw, { x: 0, y: 0, z: 885 }) }] };
   }
 
-  // Wandsteckdose; facing = Weltrichtung von der Wand weg
+  // Wandsteckdose Mk2 (7 Anschluesse); facing = Weltrichtung von der Wand weg (lokal +X, Drehpunkt auf der Wandflaeche)
   wallOutlet(pos, facing) {
-    // Wandsteckdose: lokal -X zeigt von der Wand weg (aus echten Spielstaenden ermittelt)
-    const yaw = { '+X': 180, '-X': 0, '+Y': -90, '-Y': 90 }[facing];
-    const { o, comps } = this.fromTemplate('wallOutlet', pos, quat(yaw));
+    const yaw = FACE_YAW[facing];
+    const { o, comps } = this.fromTemplate('wallOutletMk2', pos, quat(yaw));
     Blueprint.customization(o);
-    this.account(o.properties.mBuiltWithRecipe.value.pathName, 'Wandsteckdose');
-    this.preview.push({ k: 'outlet', x: pos.x, y: pos.y, z: pos.z, sx: 60, sy: 60, sz: 60 });
+    this.account(o.properties.mBuiltWithRecipe.value.pathName, 'Wandsteckdose Mk2');
     this.add(o, comps);
-    return { o, comps, conn: [{ comp: comps[0], at: local(pos, yaw, { x: 80, y: 0, z: 0 }) }] };
+    const n = { o, comps, kind: 'outlet', max: 7, conn: [{ comp: comps[0], at: local(pos, yaw, { x: 80, y: 0, z: 0 }) }] };
+    return n;
+  }
+
+  // Wandstrahler (Floodlight), Drehpunkt auf der Wandflaeche
+  floodlight(pos, facing) {
+    const yaw = FACE_YAW[facing];
+    const { o, comps } = this.fromTemplate('floodlightWall', pos, quat(yaw));
+    Blueprint.customization(o);
+    this.account(o.properties.mBuiltWithRecipe.value.pathName, 'Wandstrahler');
+    this.add(o, comps);
+    const comp = comps.find((c) => c.instanceName.endsWith('.PowerConnection'));
+    return { o, comps, conn: [{ comp, at: local(pos, yaw, { x: 28, y: 0, z: -94 }) }] };
+  }
+
+  // Laufsteg-Teile 4x4 m, Drehpunkt = Mitte auf Laufhoehe.
+  // stairs: steigt 4 m Richtung lokal +X. corner: offen nach lokal -X und +Y. cross: offen nach allen Seiten.
+  catwalk(kind, pos, yaw = 0) {
+    const [tp, rp] = P[{ stairs: 'catwalkStairs', corner: 'catwalkCorner', cross: 'catwalkCross' }[kind]];
+    const o = this.baseEntity(tp, rp, pos, quat(yaw));
+    Blueprint.customization(o);
+    this.account(rp, { stairs: 'Geruesttreppe 4x4x4 m', corner: 'Laufsteg-Ecke 4x4 m', cross: 'Laufsteg-Kreuzung 4x4 m' }[kind]);
+    return this.add(o);
+  }
+
+  // Personenfahrstuhl mit allen Haltestellen. stops: [{ z (relativ zum Boden), name, color }]. Tuer zeigt nach lokal +X.
+  elevator(pos, yaw, stops) {
+    const { o, comps } = this.fromTemplate('elevator', pos, quat(yaw));
+    const p = o.properties;
+    // Kabine erzeugt das Spiel selbst; Laufzeitwerte des Beispielspielstands entfernen
+    for (const k of ['mElevatorCabin', 'mTimeSinceStartStopProducing', 'mIsProductionPaused']) delete p[k];
+    const hub = comps.find((c) => c.instanceName.includes('.PowerConnection'));
+    p.mPowerInfo.value.pathName = `${o.instanceName}.powerInfo`;
+    p.mInventoryPotential.value.pathName = `${o.instanceName}.InventoryPotential`;
+    hub.properties.mHiddenConnections.values = [];
+    const top = Math.max(...stops.map((s) => s.z));
+    p.mHeight.value = top + 400;
+    p.mHeightOfCabin.value = 0;
+    p.mSongID.value.value = 0;
+    this.account(p.mBuiltWithRecipe.value.pathName, 'Personenfahrstuhl (je 4 m Hoehe)', Math.ceil((top + 400) / 400));
+    this.add(o, comps);
+    const infoTpl = clone(p.mFloorStopInfos.values[0]);
+    p.mFloorStopInfos.values = [];
+    const conn = stops.map((s) => {
+      const at = { x: pos.x, y: pos.y, z: pos.z + s.z };
+      const f = this.fromTemplate('elevatorStop', at, quat(yaw));
+      const c = f.comps[0];
+      c.properties.mHiddenConnections.values = [{ levelName: 'Persistent_Level', pathName: hub.instanceName }];
+      hub.properties.mHiddenConnections.values.push({ levelName: 'Persistent_Level', pathName: c.instanceName });
+      const info = clone(infoTpl);
+      info.properties.FloorStop.value = { levelName: 'Persistent_Level', pathName: f.o.instanceName };
+      info.properties.FloorName.value = s.name;
+      info.properties.IconID.value = -1;
+      info.properties.IconColor.value = lin(s.color || PALETTE.magenta);
+      p.mFloorStopInfos.values.push(info);
+      this.account(f.o.properties.mBuiltWithRecipe.value.pathName, 'Fahrstuhl-Haltestelle');
+      this.add(f.o, f.comps);
+      return { comp: c, at: local(at, yaw, { x: 420, y: -185, z: 322 }) };
+    });
+    return { o, conn };
   }
 
   ceilingLight(pos) {
@@ -300,7 +368,6 @@ class Blueprint {
     lc.Intensity.value = 1;
     lc.IsTimeOfDayAware.value = false;
     this.account(o.properties.mBuiltWithRecipe.value.pathName, 'Deckenlampe');
-    this.preview.push({ k: 'light', x: pos.x, y: pos.y, z: pos.z - 30, sx: 300, sy: 300, sz: 40 });
     this.add(o, comps);
     const conn = comps.find((c) => c.instanceName.endsWith('.PowerConnection'));
     return { o, comps, conn: [{ comp: conn, at: local(pos, 0, { x: 0, y: -600, z: -60 }) }] };
@@ -334,14 +401,13 @@ class Blueprint {
     }));
     o.components = comps.map((c) => ({ levelName: 'Persistent_Level', pathName: c.instanceName }));
     this.account(rp, 'Priority Power Switch');
-    this.preview.push({ k: 'switch', x: pos.x, y: pos.y, z: pos.z + 225, sx: 200, sy: 100, sz: 450 });
     this.add(o, comps);
     return {
       o,
       comps,
       conn: [
-        { comp: comps[0], at: local(pos, yaw, { x: 0, y: -60, z: 380 }) },
-        { comp: comps[1], at: local(pos, yaw, { x: 0, y: 60, z: 380 }) },
+        { comp: comps[0], at: local(pos, yaw, { x: -85, y: 0, z: 296 }) },
+        { comp: comps[1], at: local(pos, yaw, { x: 85, y: 0, z: 296 }) },
       ],
     };
   }
@@ -370,7 +436,6 @@ class Blueprint {
     Blueprint.customization(o);
     for (const c of [a.comp, b.comp]) c.properties.mWires.values.push({ levelName: 'Persistent_Level', pathName: o.instanceName });
     this.account(o.properties.mBuiltWithRecipe.value.pathName, 'Stromkabel');
-    this.preview.push({ k: 'wire', a: pa, b: pb });
     return this.add(o);
   }
 
@@ -436,4 +501,4 @@ class Blueprint {
   }
 }
 
-module.exports = { Blueprint, PALETTE, quat, local };
+module.exports = { Blueprint, PALETTE, FACE_YAW, quat, local };
