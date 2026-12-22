@@ -1,11 +1,11 @@
-// Neon Tower, Version 2: 3 Blueprints, 14 x 14 Fundamente, 4 Etagen + Dach.
-//   Teil 1 = Bodenplatte + E0 (+ kompletter Fahrstuhl)   Teil 2 = E1 + E2   Teil 3 = E3 + Dach + Spitze
-// Aufruf: node tools/turm.js   ->  blueprints/NeonTower_Teil1..3
+// Neon Tower, Version 3: 4 Blueprints, 14 x 14 Fundamente.
+//   Teil 1 = Bodenplatte + E0   Teil 2 = 6 Fabriketagen (stapelbar)   Teil 3 = E1 + E2   Teil 4 = E3 + Dach + Spitze
+// Aufruf: node tools/turm.js   ->  blueprints/NeonTower_Teil1..4
 const fs = require('fs');
 const path = require('path');
 const { Blueprint, PALETTE } = require('./lib');
 const R = require('./raster');
-const { c, T, BODY, INNER, OUTER, FLOORS, ROOF, CELL } = R;
+const { c, T, BODY, INNER, ROOF, E0, E1, E2, E3, FAB } = R;
 
 const VIOLETT = '#9A2CFF';
 const S15 = 15; // Abstand der Schilder von der Flaeche
@@ -32,7 +32,7 @@ class Part {
     for (let k = 0; k < f.h / 400; k++) {
       for (let i = 0; i < R.N; i++) for (let j = 0; j < R.N; j++) {
         if (i > 0 && j > 0 && i < 12 && j < 12) continue;
-        const o = opening(f.id, i, j, k);
+        const o = opening(f, i, j, k);
         if (o === 'offen') continue;
         if (o === 'fenster') {
           const y = j === 0 ? -INNER - 30 : j === 12 ? INNER + 30 : c(j);
@@ -45,14 +45,22 @@ class Part {
     }
   }
   // Decke von f = Boden der naechsten Etage, traegt deren Markierungen
-  slab(f, nextId) {
+  // offen: welche Schaechte durch diese Decke gehen (a, b = Fahrstuehle, log = Foerderschacht)
+  slab(f, nextId, offen) {
     const top = f.z + f.h;
     for (let i = 1; i <= 11; i++) for (let j = 1; j <= 11; j++) {
-      if (R.hole(i, j)) continue;
+      if (R.isIn(R.STAIR, i, j)) continue;
+      if (offen.a && R.isIn([R.LIFT.A], i, j)) continue;
+      if (offen.b && R.isIn([R.LIFT.B], i, j)) continue;
+      if (offen.log && R.isIn(R.LOG, i, j)) continue;
       this.bp.foundation('foundation1', c(i), c(j), this.z(top), R.pattern(nextId, i, j));
     }
     // Gelaender am Treppenloch (Zugang bleibt von Sueden und vom Fahrstuhlvorplatz)
     for (const j of [10, 11]) this.bp.railing(c(2) + 400, c(j), this.z(top), 'Y');
+    if (offen.log) {
+      for (const j of [10, 11]) for (const x of [c(5) - 400, c(5) + 400]) this.bp.railing(x, c(j), this.z(top), 'Y');
+      this.bp.railing(c(5), c(10) - 400, this.z(top), 'X');
+    }
   }
 
   // ------------------------------------------------ Geruesttreppe (alle Etagen gleiche Stelle)
@@ -119,7 +127,8 @@ class Part {
     } else {
       for (const u of [4200, 2400, 800, -800, -2400, -4200]) route.push({ side: 'S', u, z: zL });
     }
-    for (const u of [-4200, -2400, -800, 800, 2400]) route.push({ side: 'W', u, z: zL });
+    // wo Fahrstuhl B an der Westwand steht, endet die Leitung davor
+    for (const u of f.liftB ? [-4200, -2400, -800, 800] : [-4200, -2400, -800, 800, 2400]) route.push({ side: 'W', u, z: zL });
     const main = this.chain(route);
     bp.wire(riserNode.conn[0], main[0].conn[0]);
 
@@ -140,7 +149,7 @@ class Part {
     const out = this.feedSwitch('N', -2400, f.z, `${f.id} LICHT`, 8, main[0]);
     bp.wire(out, ln[0].conn[0]);
     this.info.push(`${f.id} LICHT (Prio 8)`);
-    const zF = { E0: 2000, E1: 2700, E2: 2700, E3: 5400 }[f.id];
+    const zF = { E0: 2000, E3: 5400 }[f.id] || 2700;
     const spots = [['N', 2400], ['O', 2400], ['O', -2400], ['S', -2400], ['W', -2400], ['W', 800]];
     if (!isTop) spots.push(['S', 2400]);
     for (const [side, u] of spots) {
@@ -159,6 +168,21 @@ class Part {
       bp.wire(from.conn[0], lamp.conn[0]);
     }
     return main;
+  }
+
+  // Fahrstuhl A oder B mit Stromanschluss an der Westwand. levels: [[Welt-z, Name]], main = Leitung der Etage 'at'
+  lift(which, levels, main, at) {
+    const bp = this.bp, L = R.LIFT[which], z0 = levels[0][0];
+    const l = bp.elevator({ x: c(L.i), y: c(L.j), z: this.z(z0) }, -90, levels.map(([z, name]) => ({ z: z - z0, name })));
+    const stop = l.conn[levels.findIndex(([z]) => z === at.z)];
+    const end = main[main.length - 1];
+    if (which === 'A') {
+      const a = this.outlet('W', 3200, at.z + 1000), b = this.outlet('W', 3500, at.z + 430);
+      bp.wire(end.conn[0], a.conn[0]); bp.wire(a.conn[0], b.conn[0]); bp.wire(b.conn[0], stop);
+    } else {
+      const b = this.outlet('W', 1050, at.z + 430);
+      bp.wire(end.conn[0], b.conn[0]); bp.wire(b.conn[0], stop);
+    }
   }
 
   // ------------------------------------------------ Schilder
@@ -197,7 +221,7 @@ class Part {
           if (f.id === 'E0' && side === 'N' && t === 5.5) continue; // hier sitzt der Hausanschluss
           this.label(side, u, z, '', { vertical: true });
         }
-        if (k % 3 !== 2) for (const t of [3, 8, 19, 24]) {
+        if (f.nr ? k % 4 === 1 : k % 3 !== 2) for (const t of [3, 8, 19, 24]) {
           if (front && t > 9) continue;
           this.label(side, T(t), z, '', { vertical: true, color: VIOLETT });
         }
@@ -212,8 +236,9 @@ class Part {
     for (let k = 0; k < belt; k++) {
       const z = this.z(f.z + 400 * k + 200);
       for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
-        bp.sign('label', { x: sx * (5200 + S15), y: sy * 5400, z }, sx < 0 ? '-X' : '+X', { vertical: true });
-        bp.sign('label', { x: sx * 5400, y: sy * (5200 + S15), z }, sy < 0 ? '-Y' : '+Y', { vertical: true, color: VIOLETT });
+        // Fabrik: Seiten im Wechsel, das halbiert die Zahl der Schilder
+        if (!f.nr || k % 2 === 0) bp.sign('label', { x: sx * (5200 + S15), y: sy * 5400, z }, sx < 0 ? '-X' : '+X', { vertical: true });
+        if (!f.nr || k % 2 === 1) bp.sign('label', { x: sx * 5400, y: sy * (5200 + S15), z }, sy < 0 ? '-Y' : '+Y', { vertical: true, color: VIOLETT });
       }
     }
     this.fields(f);
@@ -230,6 +255,16 @@ class Part {
       for (const u of [-1200, 1200]) { this.panel('large', side, u, 1200, '', { color: PALETTE.lila, emissive: 4 }); this.panel('large', side, u, 1600, '', { color: VIOLETT, emissive: 4 }); }
       if (side === 'S' || side === 'N') stripes(side, 1240, [200, 600]);
       else row(side, 600, [PALETTE.lila, VIOLETT]);
+    }
+    if (f.nr) for (const side of all) {
+      row(side, 650, f.nr % 2 ? [VIOLETT, PALETTE.lila] : [PALETTE.lila, VIOLETT]);
+      if (fabWindow(f, side)) {
+        for (const u of [-1000, -600, -200, 200, 600, 1000]) for (const z of [1165, 2435]) this.label(side, u, f.z + z, '');
+        stripes(side, 1235, [1400, 1800, 2200]);
+      } else {
+        this.panel('huge', side, 0, f.z + 1800, 'FABRIK', { color: f.nr % 4 < 2 ? PALETTE.magenta : PALETTE.lila, fg: f.nr % 4 < 2 ? null : '#FFFFFF' });
+        stripes(side, 840, [1600, 2000], VIOLETT);
+      }
     }
     if (f.id === 'E1') for (const side of all) {
       row(side, 850, [VIOLETT, PALETTE.lila]);
@@ -264,13 +299,20 @@ class Part {
     }
   }
 
+  // Beschriftung der Kabelknoten an der Unter- und Oberkante eines Teils
+  joint(bottom, top) {
+    const o = { inside: true, color: VIOLETT, fg: '#FFFFFF' };
+    if (bottom !== null) this.label('N', R.RISER_X, bottom + 300, 'KABEL VERBINDEN', o);
+    if (top !== null) this.label('N', R.RISER_X, top - 180, 'KABEL VERBINDEN', o);
+  }
+
   // Innen: Etagenschild am Fahrstuhl, Neonstreifen an den Waenden
   interior(f) {
     this.panel('large', 'W', c(10) - 50, f.z + 620, f.id, { inside: true });
     this.label('N', R.RISER_X + 1650, f.z + 420, `${f.id} TECHNIK`, { inside: true, color: PALETTE.lila, fg: '#FFFFFF' });
     for (const side of ['S', 'N', 'W', 'O']) for (const u of [-3200, -1600, 1600, 3200]) {
       if (side === 'N' && u < 0) continue; // Schacht und Technik
-      if (side === 'W' && u > 2000) continue; // Fahrstuhl
+      if (side === 'W' && u > 1000) continue; // Fahrstuehle
       if (f.id === 'E3' && (side === 'N' || (side === 'S' && u > -1200))) continue; // Werkstatt, Fensterfront
       this.label(side, u, f.z + 500, '', { inside: true, vertical: true, color: Math.abs(u) === 1600 ? PALETTE.magenta : VIOLETT });
     }
@@ -278,8 +320,15 @@ class Part {
 }
 
 // ---------------------------------------------------------------- Oeffnungen in der Wand
-function opening(id, i, j, k) {
+// Fabrik: Fenster und Billboards wechseln sich von Etage zu Etage und von Seite zu Seite ab
+const fabWindow = (f, side) => (side === 'S' || side === 'N') === (f.nr % 2 === 1);
+function opening(f, i, j, k) {
+  const id = f.id;
   const mid = (v) => v >= 5 && v <= 7;
+  if (f.nr && k >= 3 && k <= 5) {
+    if (mid(i) && (j === 0 || j === 12) && fabWindow(f, 'S')) return 'fenster';
+    if (mid(j) && (i === 0 || i === 12) && fabWindow(f, 'W')) return 'fenster';
+  }
   if (id === 'E0' && (j === 0 || j === 12) && mid(i) && k < 2) return 'offen'; // Tore 24 x 8 m
   if (id === 'E2' && ((k >= 3 && k <= 5) || (k >= 7 && k <= 9)) && ((mid(i) && (j === 0 || j === 12)) || (mid(j) && (i === 0 || i === 12)))) return 'fenster';
   if (id === 'E3' && j === 0 && i >= 5 && i <= 11 && k < R.WIN) return i === 5 && k === 0 ? 'offen' : 'fenster'; // Tuer zur Terrasse
@@ -288,19 +337,17 @@ function opening(id, i, j, k) {
 
 const LINK = 120; // Knoten knapp ueber dem Boden der Etage
 const out = path.join(__dirname, '..', 'blueprints');
-const parts = [];
 function finish(p, nr, dims, description) {
   const { bp } = p;
   const res = bp.write(out, { description, dims });
   fs.writeFileSync(path.join(out, `${bp.name}.stueckliste.json`), JSON.stringify({ bauteile: bp.counts, kosten: bp.costs, schalter: p.info }, null, 2));
-  parts.push({ nr, bp, base: p.base, info: p.info });
   console.log(`Teil ${nr}: ${res.objects} Objekte`, JSON.stringify(bp.counts), '\n   Kosten', JSON.stringify(bp.costs));
 }
 
 // ================================================================ Teil 1
 {
-  const p = new Part(...R.PARTS[0]);
-  const bp = p.bp, f = FLOORS[0];
+  const p = new Part(R.FILES.sockel, -400);
+  const bp = p.bp, f = E0;
   // Bodenplatte 14 x 14, 4 m dick. Raster um ein halbes Feld versetzt, damit sie genau 112 m breit ist.
   for (let a = 0; a < 14; a++) for (let b = 0; b < 14; b++) {
     const x = -5200 + 800 * a, y = -5200 + 800 * b;
@@ -311,7 +358,7 @@ function finish(p, nr, dims, description) {
       if (b === 6 || b === 7) m = { pattern: 'Pathways/PathStraight', patternRotation: 0 };
       else if (b === 10 && a <= 5) m = { pattern: 'Pathways/PathStraight', patternRotation: 0 };
       else {
-        const q = [[2, 5, 2, 5], [8, 11, 2, 5], [8, 11, 8, 11], [2, 5, 8, 9]].find((r) => a >= r[0] && a <= r[1] && b >= r[2] && b <= r[3]);
+        const q = [[2, 5, 2, 5], [8, 11, 2, 5], [8, 11, 8, 11], [3, 5, 8, 9]].find((r) => a >= r[0] && a <= r[1] && b >= r[2] && b <= r[3]);
         if (q) {
           const rot = b === q[2] ? 0 : b === q[3] ? 2 : a === q[0] ? 3 : a === q[1] ? 1 : -1;
           if (rot >= 0) m = { pattern: 'Zones/ZoneLine', patternRotation: rot };
@@ -320,47 +367,57 @@ function finish(p, nr, dims, description) {
     }
     bp.foundation('foundation4', x, y, p.z(0), m);
   }
-  p.walls(f); p.slab(f, 'E1'); p.stairs(f); p.facade(f); p.interior(f);
-  // ein Fahrstuhl fuer das ganze Gebaeude, Tuer nach Sueden
-  const stops = [...FLOORS.map((x) => ({ z: x.z, name: `${x.id} ${x.name}` })), { z: ROOF, name: 'DACH + SPACE ELEVATOR' }];
-  const lift = bp.elevator({ x: c(R.LIFT.i), y: c(R.LIFT.j), z: p.z(0) }, -90, stops);
+  p.walls(f); p.slab(f, 'F1', { b: true, log: true }); p.stairs(f); p.facade(f); p.interior(f);
   // Strom: Hausanschluss aussen an der Nordwand -> Steigleitung -> Etage
   const ris = p.riser([LINK, 1000, f.h - 100]);
   const ext = p.outlet('N', R.RISER_X, LINK, BODY);
   bp.wire(ext.conn[0], ris[LINK].conn[0]);
   p.label('N', R.RISER_X, 300, 'STROM REIN', { color: VIOLETT, fg: '#FFFFFF' });
   const main = p.floorPower(f, ris[1000]);
-  // Fahrstuhl haengt vor allen Schaltern direkt an der Hauptleitung
-  const a = p.outlet('W', 3200, 1000), b = p.outlet('W', 3500, 430);
-  bp.wire(main[main.length - 1].conn[0], a.conn[0]);
-  bp.wire(a.conn[0], b.conn[0]);
-  bp.wire(b.conn[0], lift.conn[0]);
-  p.label('N', R.RISER_X, f.h - 180, 'KNOTEN E0 - E1', { inside: true, color: VIOLETT, fg: '#FFFFFF' });
-  finish(p, 1, { x: 14, y: 14, z: 7 }, 'Neon Tower Teil 1 von 3: Sockel mit E0 | 14x14 Fundamente | enthaelt den Fahrstuhl fuer das ganze Gebaeude');
+  p.lift('B', [[0, 'E0 EINGANG'], [f.h, 'HOCH: UMSTEIGEN']], main, f);
+  p.joint(null, f.h);
+  finish(p, 1, { x: 14, y: 14, z: 7 }, 'Neon Tower Teil 1 von 4: Sockel mit E0 | 14x14 Fundamente');
 }
 
-// ================================================================ Teil 2
+// ================================================================ Teil 2 (stapelbar)
 {
-  const p = new Part(...R.PARTS[1]);
-  const [f1, f2] = [FLOORS[1], FLOORS[2]];
-  for (const [f, next] of [[f1, 'E2'], [f2, 'E3']]) { p.walls(f); p.slab(f, next); p.stairs(f); p.facade(f); p.interior(f); }
-  const hs = [];
-  for (const f of [f1, f2]) hs.push(f.z + LINK, f.z + 1000, f.z + 2000, f.z + 3000, f.z + 4000, f.z + f.h - 100);
-  const ris = p.riser(hs);
-  for (const f of [f1, f2]) p.floorPower(f, ris[f.z + 1000]);
-  p.label('N', R.RISER_X, f1.z + 300, 'KNOTEN E0 - E1', { inside: true, color: VIOLETT, fg: '#FFFFFF' });
-  p.label('N', R.RISER_X, f2.z + f2.h - 180, 'KNOTEN E2 - E3', { inside: true, color: VIOLETT, fg: '#FFFFFF' });
-  finish(p, 2, { x: 13, y: 13, z: 24 }, 'Neon Tower Teil 2 von 3: Etagen E1 und E2 | 14x14 Fundamente, 96 m hoch | auf Teil 1 setzen');
+  const p = new Part(R.FILES.fabrik, FAB[0].z);
+  const end = FAB[5].z + FAB[5].h;
+  FAB.forEach((f, n) => {
+    // A geht durch die Decken von F1..F3, B durch die von F4..F6. Der Foerderschacht ist ueberall offen.
+    p.walls(f); p.slab(f, n < 5 ? FAB[n + 1].id : 'F1', { a: n < 3, b: n >= 3, log: true });
+    p.stairs(f); p.facade(f); p.interior(f);
+  });
+  const ris = p.riser(FAB.flatMap((f) => [LINK, 1000, 2000, f.h - 100].map((z) => f.z + z)));
+  const mains = FAB.map((f) => p.floorPower(f, ris[f.z + 1000]));
+  const L = (n) => [FAB[n].z, FAB[n].id];
+  p.lift('A', [L(0), L(1), L(2), [FAB[3].z, 'F4 UMSTEIGEN']], mains[0], FAB[0]);
+  p.lift('B', [[FAB[3].z, 'F4 UMSTEIGEN'], L(4), L(5), [end, 'HOCH: UMSTEIGEN']], mains[3], FAB[3]);
+  p.joint(FAB[0].z, end);
+  finish(p, 2, { x: 13, y: 13, z: 48 }, 'Neon Tower Teil 2 von 4: 6 Fabriketagen, 192 m hoch | stapelbar, beliebig oft | auf Teil 1 oder auf eine weitere Fabrik setzen');
 }
 
 // ================================================================ Teil 3
 {
-  const p = new Part(...R.PARTS[2]);
-  const bp = p.bp, f = FLOORS[3];
-  p.walls(f); p.slab(f, 'DACH'); p.stairs(f); p.facade(f); p.interior(f);
+  const p = new Part(R.FILES.mitte, E1.z);
+  p.walls(E1); p.slab(E1, 'E2', { a: true, log: true });
+  p.walls(E2); p.slab(E2, 'E3', { a: true });
+  for (const f of [E1, E2]) { p.stairs(f); p.facade(f); p.interior(f); }
+  const ris = p.riser([E1, E2].flatMap((f) => [LINK, 1000, 2000, 3000, 4000, f.h - 100].map((z) => f.z + z)));
+  const mains = [E1, E2].map((f) => p.floorPower(f, ris[f.z + 1000]));
+  p.lift('A', [...[E1, E2, E3].map((f) => [f.z, `${f.id} ${f.name}`]), [ROOF, 'DACH + SPACE ELEVATOR']], mains[0], E1);
+  p.joint(E1.z, E3.z);
+  finish(p, 3, { x: 13, y: 13, z: 24 }, 'Neon Tower Teil 3 von 4: Etagen E1 und E2, 96 m hoch | enthaelt den Fahrstuhl bis zum Dach | auf die oberste Fabrik setzen');
+}
+
+// ================================================================ Teil 4
+{
+  const p = new Part(R.FILES.kommando, E3.z);
+  const bp = p.bp, f = E3;
+  p.walls(f); p.slab(f, 'DACH', { a: true }); p.stairs(f); p.facade(f); p.interior(f);
   const ris = p.riser([LINK, 1000, 2000, 3100, 4200, 5300, f.h - 100, f.h + 150].map((z) => f.z + z));
   p.floorPower(f, ris[f.z + 1000]);
-  p.label('N', R.RISER_X, f.z + 300, 'KNOTEN E2 - E3', { inside: true, color: VIOLETT, fg: '#FFFFFF' });
+  p.joint(f.z, null);
 
   // Werkstatt entlang der Nordwand
   const row = [['mam', 'M.A.M.'], ['workBench', 'CRAFT BENCH'], ['workBench', 'CRAFT BENCH'], ['workshop', 'WORKSHOP'], ['workshop', 'WORKSHOP'], ['sinkShop', 'AWESOME SHOP']];
@@ -434,7 +491,6 @@ function finish(p, nr, dims, description) {
   for (let k = 0; k < 8; k++) { bp.pillar(mx, my, p.z(z)); spireLabel(200, 0, z + 200, true, k % 2 ? PALETTE.magenta : VIOLETT); z += 400; }
   p.top = z;
   bp.sign('large', { x: mx, y: my - 1200 - S15, z: p.z(Z + 900) }, '-Y', { text: 'SPACE ELEVATOR', color: PALETTE.lila, fg: '#FFFFFF' });
-  finish(p, 3, { x: 13, y: 13, z: 54 }, 'Neon Tower Teil 3 von 3: Kommando-Etage E3, Dach und Spitze | auf Teil 2 setzen | mit Werkstatt');
+  finish(p, 4, { x: 13, y: 13, z: 54 }, 'Neon Tower Teil 4 von 4: Kommando-Etage E3, Dach und Spitze | auf Teil 3 setzen | mit Werkstatt');
   console.log('Spitze endet bei', z / 100, 'm');
 }
-module.exports = { parts };

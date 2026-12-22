@@ -9,33 +9,47 @@ const INNER = 4400; // Innenflaeche der massiven Wand
 const OUTER = 5600; // Aussenkante der Deko = 14 Fundamente
 const T = (t) => -5400 + 400 * t; // Mitte der Deko-Kachel t (0..27)
 
-const FLOORS = [
-  { id: 'E0', name: 'EINGANG + LAGER', z: 0, h: 2400, belt: true },
-  { id: 'E1', name: 'FERTIGUNG', z: 2400, h: 4800, belt: false },
-  { id: 'E2', name: 'ENERGIE', z: 7200, h: 4800, belt: true },
-  { id: 'E3', name: 'KOMMANDO', z: 12000, h: 6400, belt: true },
-];
-const ROOF = 18400; // Fahrstuhl endet 4 m darueber (188 m), das Spiel erlaubt 196 m
-const PARTS = [['NeonTower_Teil1_Sockel', -400], ['NeonTower_Teil2_Mitte', 2400], ['NeonTower_Teil3_Kommando', 12000]]; // Datei, Welt-z der Unterkante
+// Stapel des Turms: Sockel, Fabrik (beliebig oft), Mitte, Kommando. Pruefung und Uebersicht rechnen mit FAB_N Stueck.
+const FAB_N = 2, FAB_H = 3200, FAB_FLOORS = 6;
+const E0 = { id: 'E0', name: 'EINGANG + LAGER', z: 0, h: 2400, belt: true, liftB: true };
+const FAB0 = E0.h; // Unterkante der ersten Fabrik
+const FAB = Array.from({ length: FAB_FLOORS }, (_, n) => ({ id: `F${n + 1}`, nr: n + 1, name: 'FABRIK', z: FAB0 + n * FAB_H, h: FAB_H, belt: n % 3 === 2, liftB: n >= 3 }));
+const TOP0 = FAB0 + FAB_N * FAB_FLOORS * FAB_H;
+const E1 = { id: 'E1', name: 'FERTIGUNG', z: TOP0, h: 4800, belt: false };
+const E2 = { id: 'E2', name: 'ENERGIE', z: E1.z + E1.h, h: 4800, belt: true };
+const E3 = { id: 'E3', name: 'KOMMANDO', z: E2.z + E2.h, h: 6400, belt: true };
+const ROOF = E3.z + E3.h;
+const FILES = { sockel: 'NeonTower_Teil1_Sockel', fabrik: 'NeonTower_Teil2_Fabrik', mitte: 'NeonTower_Teil3_Mitte', kommando: 'NeonTower_Teil4_Kommando' };
+const STACK = [[FILES.sockel, -400], ...Array.from({ length: FAB_N }, (_, n) => [FILES.fabrik, FAB0 + n * FAB_FLOORS * FAB_H]), [FILES.mitte, E1.z], [FILES.kommando, E3.z]];
+const FLOORS = [E0, ...Array.from({ length: FAB_N }, (_, n) => FAB.map((f) => ({ ...f, z: f.z + n * FAB_FLOORS * FAB_H, copy: n }))).flat(), E1, E2, E3];
 const WIN = 15; // Reihen der Fensterfront in E3 (60 m)
 
-// Kern im Nordwesten, auf jeder Etage an derselben Stelle
-const LIFT = { i: 1, j: 11 }; // Fahrstuhl, Tuer nach Sueden
+// Kern im Nordwesten, auf jeder Etage an derselben Stelle.
+// Ein Fahrstuhl schafft hoechstens 196 m, deshalb zwei Schaechte an der Westwand, Tueren nach Sueden:
+//   A startet am Boden eines Teils, B endet an der Decke eines Teils. Umgestiegen wird auf einer gemeinsamen Etage.
+const LIFT = { A: { i: 1, j: 11 }, B: { i: 1, j: 8 } };
 const STAIR = [{ i: 2, j: 10 }, { i: 2, j: 11 }]; // Geruesttreppe, die hinteren 4 m sind der Kabelschacht
+const LOG = [{ i: 5, j: 10 }, { i: 5, j: 11 }]; // Foerderschacht 8 x 16 m fuer Foerderlifte und Rohre
 const RISER_X = c(2); // Steigleitung an der Nordwand des Schachts
-const hole = (i, j) => (i === LIFT.i && j === LIFT.j) || STAIR.some((s) => s.i === i && s.j === j);
+const isIn = (l, i, j) => l.some((s) => s.i === i && s.j === j);
 
-// Zonen je Etage (Zellen des 13er-Rasters, innen 1..11), Schalterplatz an der Wand
-const std = (names) => [
-  { id: 'SW', name: names[0], x0: 1, x1: 5, y0: 1, y1: 5, sw: { side: 'W', u: -2400 }, prio: 4 },
-  { id: 'SO', name: names[1], x0: 7, x1: 11, y0: 1, y1: 5, sw: { side: 'O', u: -2400 }, prio: 3 },
-  { id: 'NO', name: names[2], x0: 7, x1: 11, y0: 7, y1: 11, sw: { side: 'O', u: 2400 }, prio: 2 },
-  { id: 'NW', name: names[3], x0: 1, x1: 5, y0: 7, y1: 8, sw: { side: 'W', u: 800 }, prio: 5 },
+// Zonen je Etage (Zellen des 13er-Rasters, innen 1..11), Schalterplatz an der Wand.
+// nur: true = zweiter Schalter fuer dieselbe Flaeche
+const std = (w) => [
+  { id: 'SW', name: `${w} SW`, x0: 1, x1: 5, y0: 1, y1: 5, sw: { side: 'W', u: -2400 }, prio: 4 },
+  { id: 'SO', name: `${w} SO`, x0: 7, x1: 11, y0: 1, y1: 5, sw: { side: 'O', u: -2400 }, prio: 3 },
+  { id: 'NO', name: `${w} NO`, x0: 7, x1: 11, y0: 7, y1: 11, sw: { side: 'O', u: 2400 }, prio: 2 },
+  { id: 'NW', name: `${w} NW`, x0: 2, x1: 5, y0: 7, y1: 8, sw: { side: 'W', u: -800 }, prio: 5 },
+];
+const halle = () => [
+  { id: 'SUED', name: 'SÜD-WEST', titel: 'Halle Süd', x0: 1, x1: 11, y0: 1, y1: 5, sw: { side: 'W', u: -2400 }, prio: 3 },
+  { id: 'SO', nur: true, name: 'SÜD-OST', sw: { side: 'O', u: -2400 }, prio: 4 },
+  { id: 'NO', name: 'NORD-OST', titel: 'Halle Nord-Ost', x0: 7, x1: 11, y0: 7, y1: 11, sw: { side: 'O', u: 2400 }, prio: 2 },
+  { id: 'NW', name: 'NORD-WEST', titel: 'Halle Nord-West', x0: 2, x1: 5, y0: 7, y1: 8, sw: { side: 'W', u: -800 }, prio: 5 },
 ];
 const ZONES = {
-  E0: std(['LAGER SW', 'LAGER SO', 'LAGER NO', 'LAGER NW']),
-  E1: std(['HALLE SW', 'HALLE SO', 'HALLE NO', 'HALLE NW']),
-  E2: std(['ENERGIE SW', 'ENERGIE SO', 'ENERGIE NO', 'ENERGIE NW']),
+  E0: std('LAGER'),
+  ...Object.fromEntries([...FAB.map((f) => f.id), 'E1', 'E2'].map((id) => [id, halle()])),
   E3: [
     { id: 'HUB', name: 'HUB', x0: 1, x1: 2, y0: 1, y1: 5, sw: { side: 'W', u: -2400 }, prio: 1 },
     { id: 'DESIGNER', name: 'BLUEPRINT DESIGNER', x0: 4, x1: 11, y0: 1, y1: 8, sw: { side: 'O', u: -2400 }, prio: 4 },
@@ -49,7 +63,6 @@ const ZONES = {
   ],
 };
 const SPIRE = { x0: 8, x1: 10, y0: 9, y1: 11 };
-const TECH = { E1: 1, E2: 1, E0: 1 }; // Technikflaeche 3..5 x 10..11 neben dem Schacht
 
 const line = (rot) => ({ pattern: 'Zones/ZoneLine', patternRotation: rot });
 const full = { pattern: 'Zones/ZoneFull', patternRotation: 0 };
@@ -79,14 +92,14 @@ function pattern(id, i, j) {
     if (i === 3 && j >= 10) return full; // Technik
   } else {
     if (i === 6 && j === 6) return full; // Mitte: hier beim Aufsetzen des naechsten Teils hinzielen
-    if (i === 6) return j === 9 ? split(3) : path(1);
+    if (i === 6 && j > 6) return j === 9 ? split(3) : path(1);
     if (j === 6) return path(0);
+    if (i === 1 && j >= 7) return path(1);
     if (j === 9 && i <= 5) return path(0);
-    if (i === 1 && j === 10) return path(1);
-    if (i >= 3 && i <= 5 && j >= 10) return full; // Technik
+    if (i >= 3 && i <= 4 && j >= 10) return full; // Technik
   }
-  const z = ZONES[id].find((r) => inR(r, i, j));
+  const z = ZONES[id].find((r) => !r.nur && inR(r, i, j));
   return z ? zoneEdge(z, i, j) : {};
 }
 
-module.exports = { CELL, N, c, BODY, INNER, OUTER, T, FLOORS, ROOF, PARTS, WIN, LIFT, STAIR, RISER_X, hole, ZONES, SPIRE, TECH, pattern, inR };
+module.exports = { CELL, N, c, BODY, INNER, OUTER, T, E0, E1, E2, E3, FAB, FAB_N, FAB_H, FAB_FLOORS, FLOORS, ROOF, STACK, FILES, WIN, LIFT, STAIR, LOG, isIn, RISER_X, ZONES, SPIRE, pattern, inR };

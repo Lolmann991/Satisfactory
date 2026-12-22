@@ -1,11 +1,11 @@
-// Liest die drei fertigen Blueprints neu ein, setzt sie zum ganzen Turm zusammen und prueft:
+// Liest die fertigen Blueprints neu ein, setzt sie zum ganzen Turm zusammen und prueft:
 // Masse, Ueberschneidungen, Kabelwege, Befestigung an Waenden, Treppen, Fahrstuhl und Bauflaechen.
 const fs = require('fs');
 const path = require('path');
 const { Parser } = require('@etothepii/satisfactory-file-parser');
 const dir = path.join(__dirname, '..', 'blueprints');
 const R = require('./raster');
-const PARTS = R.PARTS, E3 = R.FLOORS[3].z, ROOF = R.ROOF;
+const PARTS = R.STACK, E3 = R.E3.z, ROOF = R.ROOF;
 const read = (f) => new Uint8Array(fs.readFileSync(path.join(dir, f))).buffer;
 const cls = (o) => o.typePath.split('.').pop();
 const errs = []; const err = (m) => { errs.push(m); };
@@ -24,6 +24,16 @@ const rot = (q, v) => { // Vektor mit Quaternion drehen
   return { x: v.x + w * t.x + y * t.z - z * t.y, y: v.y + w * t.y + z * t.x - x * t.z, z: v.z + w * t.z + x * t.y - y * t.x };
 };
 const add = (a, b, k = 1) => ({ x: a.x + k * b.x, y: a.y + k * b.y, z: a.z + k * b.z });
+
+// ---- Fahrstuehle aus den Dateien
+const lifts = ents.filter((o) => cls(o) === 'Build_Elevator_C').map((o) => { const p = pos(o); const infos = o.properties.mFloorStopInfos.values;
+  const stops = infos.map((i) => pos(all.find((e) => e.part === o.part && e.instanceName === i.properties.FloorStop.value.pathName)).z);
+  return { x: p.x, y: p.y, z0: p.z, z1: p.z + o.properties.mHeight.value, stops, names: infos.map((i) => i.properties.FloorName.value) }; }).sort((a, b) => a.z0 - b.z0);
+for (const l of lifts) if (l.z1 - l.z0 > 19600) err('Fahrstuhl hoeher als 196 m');
+for (let i = 0; i < lifts.length; i++) for (let j = i + 1; j < lifts.length; j++) { const a = lifts[i], b = lifts[j]; if (a.x === b.x && a.y === b.y && Math.min(a.z1, b.z1) > Math.max(a.z0, b.z0)) err('Fahrstuehle stecken ineinander'); }
+for (let i = 1; i < lifts.length; i++) if (!lifts[i].stops.some((z) => lifts[i - 1].stops.includes(z))) err('kein Umstieg vor Fahrstuhl ' + (i + 1));
+for (const z of [...R.FLOORS.map((f) => f.z), ROOF]) if (!lifts.some((l) => l.stops.includes(z))) err('kein Halt auf ' + z / 100 + ' m');
+console.log(lifts.length, 'Fahrstuehle:', lifts.map((l) => `${l.y > 3000 ? 'A' : 'B'} ${l.z0 / 100}-${Math.max(...l.stops) / 100} m`).join(', '));
 
 // ---- feste Koerper
 const box = (o) => {
@@ -96,7 +106,7 @@ for (const o of ents.filter((e) => cls(e) === 'Build_PowerLine_C')) {
     if (house) continue;
     if (hit(p)) inC++;
     const wall = 4400 - Math.max(Math.abs(p.x), Math.abs(p.y)); far = Math.max(far, wall);
-    if (p.x < -3620 && p.y > 3620 && p.z < ROOF + 400) zoneHits.Fahrstuhl++;
+    if (lifts.some((l) => Math.abs(p.x - l.x) < 380 && Math.abs(p.y - l.y) < 380 && p.z > l.z0 && p.z < l.z1)) zoneHits.Fahrstuhl++;
     if (p.x > -3600 && p.x < -2800 && p.y > 2800 && p.y < 4000) zoneHits.Treppe++;
     if (p.x > -1700 && p.x < 4100 && p.y > -4100 && p.y < 1700 && p.z > E3 && p.z < E3 + 4900) zoneHits.Designer++;
   }
@@ -107,7 +117,7 @@ for (const [k, v] of Object.entries(zoneHits)) if (v) err(`Kabel laeuft durch: $
 for (const [k, n] of Object.entries(use)) { const m = /WallOutlet|PowerPoleWall/.test(k) ? 7 : 1; if (n > m) err(`${n} Kabel an ${k}`); }
 console.log(nW, 'Kabel,', Math.round(len / 100), 'm, groesster Abstand zur Wand', Math.round(far), 'cm,', nOut, 'Wandhalter/Strahler,', nSign, 'Schilder');
 // Zusammenhang: innerhalb jedes Teils muss alles an einem Netz haengen (Schalter leiten durch)
-for (let p = 1; p <= 3; p++) {
+for (let p = 1; p <= PARTS.length; p++) {
   for (const o of all.filter((x) => x.part === p && cls(x) === 'Build_PriorityPowerSwitch_C')) link(p + o.instanceName + '.PowerConnection1', p + o.instanceName + '.PowerConnection2');
   const nodes = [...graph.keys()].filter((k) => k.startsWith(String(p))); const vis = new Set([nodes[0]]); const st = [nodes[0]];
   while (st.length) for (const n of graph.get(st.pop())) if (!vis.has(n)) { vis.add(n); st.push(n); }
@@ -136,8 +146,11 @@ const free = (name, x0, x1, y0, y1, z0, z1) => {
   for (const o of ents) { const c = cls(o); if (box(o) || /Elevator|PowerLine/.test(c)) continue; const p = pos(o); if (p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1 && p.z > z0 && p.z < z1) { err(`${name}: ${c} im Weg ${JSON.stringify(p)}`); return; } }
   console.log('frei:', name);
 };
-free('Fahrstuhlschacht', -4400, -3600, 3600, 4400, 0, ROOF + 400);
-for (const z of [...R.FLOORS.map((f) => f.z), ROOF]) free('Fahrstuhltuer bei ' + z / 100 + ' m', -4300, -3700, 2900, 3600, z + 1, z + 300);
+for (const l of lifts) {
+  free(`Fahrstuhl ab ${l.z0 / 100} m`, l.x - 400, l.x + 400, l.y - 400, l.y + 400, l.z0, l.z1);
+  for (const z of l.stops) free(`  Tuer bei ${z / 100} m`, l.x - 250, l.x + 300, l.y - 1100, l.y - 400, z + 1, z + 300);
+}
+for (const f of R.FLOORS.slice(1, -2)) free(`Foerderschacht ${f.id} bei ${f.z / 100} m`, 0 - 1200, -400, 2800, 4300, f.z - 101, f.z + 900);
 free('Blueprint Designer Mk3 (58x58x49 m)', -1700, 4100, -4100, 1700, E3 + 1, E3 + 4900);
 free('HUB (14x20 m)', -4300, -2900, -4300, -2700, E3 + 1, E3 + 900);
 free('Space Elevator (54x54 m)', -1100, 4300, -4300, 1100, ROOF + 1, ROOF + 11800);
